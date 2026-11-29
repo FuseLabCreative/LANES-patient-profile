@@ -42,6 +42,7 @@
     border:1px solid rgba(255,255,255,.6); border-radius:.45rem; cursor:pointer; transition:background .14s, border-color .14s; }
   .nav-home-btn:hover{ background:rgba(255,255,255,.65); border-color:rgba(255,255,255,.85); }
   .nav-home-btn .svg-ico{ width:15px; height:15px; }
+  body.at-home .nav-home-btn{ display:none !important; }   /* already home → no Back Home on the Find-a-patient page */
   .lanes-logo-img{ height:42px; width:auto; display:block; transform:translateY(-19%); }
   .demo-badge{ background:var(--danger); color:#fff; font-weight:600; font-size:0.875rem; letter-spacing:.06em;
     padding:.5rem .9rem; border-radius:.375rem; box-shadow:0 2px 4px rgba(230,55,87,.35); white-space:nowrap; }
@@ -4682,6 +4683,7 @@ body.flow-locked{ overflow:hidden; }
     if(scrAudit) scrAudit.classList.toggle('active', which==='audit');
     document.body.classList.toggle('flow-synopsis', which==='synopsis');
     document.body.classList.toggle('flow-locked', which!=='synopsis');
+    document.body.classList.toggle('at-home', which==='select');
     window.scrollTo(0,0);
     if(which==='alerts') setTimeout(renderCharts, 60);
     if(which==='synopsis') window.dispatchEvent(new Event('resize'));
@@ -5265,7 +5267,7 @@ body.flow-locked{ overflow:hidden; }
     syncDt(); setInterval(syncDt,1000);
   })();
 
-  document.body.classList.add('flow-locked'); // select screen is active on load
+  document.body.classList.add('flow-locked','at-home'); // select screen is active on load
   setLogos(); setTimeout(setLogos,250); setTimeout(setLogos,800);
 })();
 </script>
