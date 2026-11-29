@@ -50,9 +50,8 @@
   .nav-help-text{ width:auto; height:auto; padding:.32rem .6rem; font-size:.9rem; font-weight:500; border-radius:.4rem; }
   .nav-help-left{ margin-left:.4rem; }
   /* Version 1 keeps the right-side icon; Version 2 uses the text link next to the Demo badge */
-  body.nav-sidebar .nav-help-left{ display:none; }
-  body.nav-synopsis .nav-help-left{ display:flex; }
-  body.nav-synopsis .nav-help-icon{ display:none; }
+  body.nav-sidebar .nav-help-left,
+  body.nav-synopsis .nav-help-left{ display:none; }
   /* Feedback / Help popover */
   .nav-help-wrap{ position:relative; display:flex; }
   .help-menu{ position:absolute; right:0; left:auto; top:46px; width:300px; background:#fff; border:1px solid var(--gray-200);
@@ -390,6 +389,23 @@
   .toc-sub{ display:flex; flex-direction:column; margin-left:.9rem; border-left:1px solid var(--gray-300); padding-left:.2rem; }
   .toc-sub .toc-item{ position:relative; }
   .toc-sub .toc-item.active::before{ content:''; position:absolute; left:calc(-.2rem - 1px); top:.38rem; bottom:.38rem; width:2px; background:var(--primary); }
+  /* Edit-layout toggle at the bottom of the sidebar */
+  .toc-editbtn{ display:none; }
+  body.nav-sidebar .toc-editbtn, body.nav-synopsis .toc-editbtn{ display:inline-flex; align-items:center; gap:.4rem; width:100%;
+    margin-top:1rem; padding:.5rem .65rem; font-size:0.875rem; font-weight:500; color:var(--gray-700); background:#fff;
+    border:1px solid var(--gray-300); border-radius:.4rem; cursor:pointer; transition:background .14s, border-color .14s, color .14s; }
+  .toc-editbtn .svg-ico{ width:15px; height:15px; flex:0 0 auto; }
+  .toc-editbtn:hover{ background:var(--gray-100); border-color:var(--gray-400); }
+  .toc-editbtn.active{ color:var(--primary); border-color:var(--primary); background:#eaf2fe; }
+  /* Drag-to-reorder state */
+  body.nav-editing .toc-item{ cursor:grab; background:#fff; border:1px solid var(--gray-200); margin-bottom:.2rem; padding-left:.4rem; }
+  body.nav-editing .toc-item::after{ content:''; position:absolute; right:.5rem; top:50%; transform:translateY(-50%);
+    width:10px; height:10px; opacity:.5;
+    background:radial-gradient(circle,var(--gray-500) 1px,transparent 1.4px) 0 0/4px 4px; }
+  body.nav-editing .toc-item:hover{ border-color:var(--primary); background:#f5f9ff; }
+  body.nav-editing .toc-item.dragging{ opacity:.45; cursor:grabbing; border-style:dashed; border-color:var(--primary); }
+  body.nav-editing .toc-item{ position:relative; }
+  body.nav-editing .toc-cat{ opacity:.6; }
   #sec-overview, .main-grid > section{ scroll-margin-top:calc(var(--stick,76px) + 14px); }
   @media (max-width:1100px){ .toc{ display:none; } }
 
@@ -854,13 +870,13 @@
 
   /* 4 — Navbar right. Version 1 (sidebar): compact pill card. Version 2 (synopsis): name + datetime + gear */
   .user-card{ display:none; }
-  body.nav-sidebar .user-info, body.nav-sidebar .gear{ display:none; }
-  body.nav-sidebar .user-card{ display:flex; align-items:center; gap:.45rem; cursor:pointer; background:rgba(255,255,255,.28);
+  body.nav-sidebar .user-info, body.nav-sidebar .gear,
+  body.nav-synopsis .user-info, body.nav-synopsis .gear{ display:none; }
+  body.nav-sidebar .user-card,
+  body.nav-synopsis .user-card{ display:flex; align-items:center; gap:.45rem; cursor:pointer; background:rgba(255,255,255,.28);
     border:1px solid rgba(255,255,255,.5); border-radius:.45rem; padding:.28rem .5rem .28rem .35rem; }
-  body.nav-sidebar .user-card:hover{ background:rgba(255,255,255,.42); }
-  body.nav-synopsis .user-card{ display:none; }
-  body.nav-synopsis .user-info{ display:flex; }
-  body.nav-synopsis .gear{ display:flex; }
+  body.nav-sidebar .user-card:hover,
+  body.nav-synopsis .user-card:hover{ background:rgba(255,255,255,.42); }
   .uc-avatar{ width:26px; height:26px; border-radius:50%; background:#13456f; color:#fff; display:flex; align-items:center; justify-content:center; font-size:0.875rem; font-weight:600; flex:0 0 auto; }
   .uc-name{ font-size:0.875rem; font-weight:600; color:#13456f; white-space:nowrap; }
   .uc-chev{ color:#13456f; display:flex; font-size:0.875rem; transition:transform .15s; }
@@ -1305,9 +1321,18 @@
   body.nav-synopsis .syn-head{ display:block; position:sticky; top:var(--nav-h,63px); z-index:30; background:var(--body-bg);
     margin:-1.25rem -1.5rem 1.25rem; padding:.45rem 1.5rem .85rem; border-bottom:1px solid var(--gray-300); }
   /* centered patient chip in the top bar */
-  body.nav-synopsis.flow-synopsis .nav-patient-chip{ display:inline-flex; align-items:center; gap:.55rem; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:#e9eff7; border:1px solid rgba(255,255,255,.7); border-radius:.55rem; padding:.32rem .55rem .32rem .4rem; box-shadow:0 2px 10px rgba(18,38,63,.18); cursor:pointer; transition:box-shadow .14s, transform .08s, background .14s; }
-  body.nav-synopsis .nav-patient-chip:hover{ box-shadow:0 4px 16px rgba(18,38,63,.26); }
-  body.nav-synopsis .nav-patient-chip:active{ transform:translate(-50%,-50%) scale(.985); }
+  body.nav-sidebar .toc > .nav-patient-chip,
+  body.nav-synopsis .toc > .nav-patient-chip{ display:flex; align-items:center; gap:.55rem; background:#fff; border:1px solid var(--gray-300); border-radius:.55rem; padding:.5rem .6rem; margin-bottom:.85rem; box-shadow:0 1px 3px rgba(18,38,63,.08); cursor:pointer; transition:box-shadow .14s, border-color .14s, background .14s; }
+  body.nav-sidebar .toc > .nav-patient-chip:hover,
+  body.nav-synopsis .toc > .nav-patient-chip:hover{ box-shadow:0 2px 10px rgba(18,38,63,.16); border-color:var(--gray-400); }
+  body.nav-sidebar .toc > .nav-patient-chip:active,
+  body.nav-synopsis .toc > .nav-patient-chip:active{ transform:scale(.99); }
+  .toc > .nav-patient-chip{ gap:.45rem; padding:.45rem .5rem; }
+  .toc > .nav-patient-chip .npc-avatar{ width:24px; height:24px; font-size:.66rem; }
+  .toc > .nav-patient-chip .npc-text{ flex:1 1 auto; min-width:0; }
+  .toc > .nav-patient-chip .npc-name{ font-size:.8rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .toc > .nav-patient-chip .npc-meta{ font-size:.68rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .toc > .nav-patient-chip .npc-edit .svg-ico{ width:13px; height:13px; }
   .npc-edit{ display:inline-flex; align-items:center; justify-content:center; color:var(--primary); margin-left:.1rem; }
   .npc-edit .svg-ico{ width:14px; height:14px; }
   .nav-patient-chip:hover .npc-edit{ color:#1657b8; }
@@ -1550,12 +1575,14 @@ body.flow-locked{ overflow:hidden; }
 /* the table card fills remaining height on tall screens, but never shrinks below a usable
    minimum: on short screens the page scrolls instead of the table getting tiny.
    rows always scroll INSIDE the card (table-scroll). */
-.sa-scroll-inner > .sa-panel{ flex:1 1 auto; display:flex; flex-direction:column; min-height:0; }
-.sa-scroll-inner > .sa-panel > .table-scroll{ flex:1 1 auto; min-height:480px; overflow-y:auto; }
+.sa-scroll-inner > .sa-panel{ flex:none; display:flex; flex-direction:column; min-height:0; }
+.sa-scroll-inner > .sa-panel > .table-scroll{ flex:none; height:960px; overflow-y:auto; }
 .sa-charts{ display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin-bottom:1.5rem; }
 .sa-chart-card{ background:#fff; border:1px solid var(--gray-200); border-radius:.6rem; padding:.75rem 1.1rem .6rem; }
 .sa-chart-title{ font-size:.9rem; font-weight:600; color:var(--gray-800); text-align:center; margin-bottom:.3rem; }
 .sa-chart{ height:235px; width:100%; }
+.sa-chart-scroll{ height:235px; overflow-y:auto; overflow-x:hidden; }
+.sa-chart-scroll > #sa-chart-sdl{ height:440px; }   /* tall canvas (all 10 bars); native scrollbar; x-axis pinned at top */
 @media(max-width:900px){ .sa-charts{ grid-template-columns:1fr; } }
 .sa-tabs{ display:flex; gap:.3rem; flex-wrap:wrap; border-bottom:1px solid var(--gray-200); padding:0 1.25rem; }
 .sa-tab{ display:inline-flex; align-items:center; gap:.5rem; padding:.7rem 1rem; background:none; border:none; border-bottom:2px solid transparent; font-family:inherit; font-size:.9rem; font-weight:600; color:var(--gray-600); cursor:pointer; }
@@ -2090,7 +2117,7 @@ body.flow-locked{ overflow:hidden; }
   <div class="sa-scroll"><div class="sa-scroll-inner">
     <div class="sa-charts">
       <div class="sa-chart-card"><div class="sa-chart-title">Activities in the Last 8 Weeks</div><div id="sa-chart-activities" class="sa-chart"></div></div>
-      <div class="sa-chart-card"><div class="sa-chart-title">Service Delivery Location &mdash; Last 30 Days</div><div id="sa-chart-sdl" class="sa-chart"></div></div>
+      <div class="sa-chart-card"><div class="sa-chart-title">Service Delivery Location &mdash; Last 30 Days</div><div class="sa-chart-scroll"><div id="sa-chart-sdl" class="sa-chart"></div></div></div>
     </div>
     <div class="sa-panel">
       <div class="sa-tabhead">
@@ -2208,11 +2235,6 @@ body.flow-locked{ overflow:hidden; }
         </div>
       </div>
       <input type="text" placeholder="Search patients by name or DOB">
-    </div>
-    <div class="nav-patient-chip" id="nav-patient-chip">
-      <span class="npc-avatar">MS</span>
-      <span class="npc-text"><span class="npc-name">Maria Sanchez</span><span class="npc-meta">DOB 01/01/2001 · 23 yrs</span></span>
-      <span class="npc-edit" title="Change patient"><svg class="svg-ico"><use href="#i-edit"/></svg></span>
     </div>
     <div class="nav-user">
       <div class="nav-help-wrap nav-help-home">
@@ -2348,6 +2370,11 @@ body.flow-locked{ overflow:hidden; }
 
   <!-- ============ LEFT TABLE OF CONTENTS ============ -->
   <aside class="toc" id="toc">
+    <div class="nav-patient-chip" id="nav-patient-chip">
+      <span class="npc-avatar">MS</span>
+      <span class="npc-text"><span class="npc-name">Maria Sanchez</span><span class="npc-meta">DOB 01/01/2001 · 23 yrs</span></span>
+      <span class="npc-edit" title="Change patient"><svg class="svg-ico"><use href="#i-edit"/></svg></span>
+    </div>
     <!-- nav injected by JS -->
   </aside>
 
@@ -4433,6 +4460,10 @@ body.flow-locked{ overflow:hidden; }
     let editing=false;
     function setEdit(on){ editing=on; document.body.classList.toggle('layout-edit',on); panel.hidden=!on; if(on) renderPanel(); }
     window.__layoutEditToggle=()=>setEdit(!editing);
+    // Reorder sections to match an explicit list of section ids (used by sidebar drag-to-reorder)
+    window.__layoutReorder=function(ids){ if(!ids||!ids.length) return;
+      const valid=ids.filter(id=>byId(id)); if(!valid.length) return;
+      state.order=valid; applyOrder(); save(); if(!panel.hidden) renderPanel(); };
     panel.querySelector('#lp-close').addEventListener('click',()=>setEdit(false));
     panel.querySelector('#lp-done').addEventListener('click',()=>setEdit(false));
     { const mn=panel.querySelector('#lp-min'); mn.addEventListener('click',()=>{ const min=panel.classList.toggle('lp-min');
@@ -4444,6 +4475,41 @@ body.flow-locked{ overflow:hidden; }
     (state.hidden||[]).forEach(id=>{ const s=byId(id); if(s) s.classList.add('wgt-hidden'); });
     (state.pinned||[]).forEach(id=>{ const s=byId(id); if(s) s.classList.add('wgt-pinned'); });
     secs.forEach(updateCardBar); applyOrder();
+  })();
+
+  /* ===== Sidebar "Edit layout" toggle → drag-reorder nav items (and their sections) ===== */
+  (function sidebarEditLayout(){
+    const toc=document.getElementById('toc'); if(!toc) return;
+    const btn=document.createElement('button');
+    btn.type='button'; btn.className='toc-editbtn'; btn.id='toc-editbtn'; btn.setAttribute('aria-pressed','false');
+    btn.innerHTML='<svg class="svg-ico"><use href="#i-sliders"/></svg><span>Edit layout</span>';
+    toc.appendChild(btn);
+
+    let editing=false, dragEl=null;
+    function setItemsDraggable(on){ toc.querySelectorAll('.toc-item').forEach(it=>{ if(on) it.setAttribute('draggable','true'); else it.removeAttribute('draggable'); }); }
+    function setEditing(on){ editing=on; btn.classList.toggle('active',on); btn.setAttribute('aria-pressed',on?'true':'false');
+      document.body.classList.toggle('nav-editing',on); setItemsDraggable(on); }
+    btn.addEventListener('click',()=>setEditing(!editing));
+    // route any legacy "Edit layout" trigger (page-options menu) to this toggle; the floating window is retired
+    window.__layoutEditToggle=()=>setEditing(!editing);
+
+    function syncSections(){ if(!window.__layoutReorder) return;
+      const ids=[...toc.querySelectorAll('.toc-item')].map(i=>i.dataset.target).filter(Boolean);
+      window.__layoutReorder(ids); }
+
+    toc.addEventListener('dragstart',e=>{ const it=e.target.closest('.toc-item'); if(!editing||!it) return;
+      dragEl=it; it.classList.add('dragging'); e.dataTransfer.effectAllowed='move';
+      try{ e.dataTransfer.setData('text/plain', it.dataset.target||''); }catch(_){ } });
+    toc.addEventListener('dragend',()=>{ if(dragEl){ dragEl.classList.remove('dragging'); dragEl=null; syncSections(); } });
+    toc.addEventListener('dragover',e=>{ if(!editing||!dragEl) return;
+      const sub=e.target.closest('.toc-sub'); if(!sub || !sub.contains(dragEl)) return;  // reorder within the same group only
+      e.preventDefault(); e.dataTransfer.dropEffect='move';
+      const over=e.target.closest('.toc-item');
+      if(over && over!==dragEl && over.parentElement===dragEl.parentElement){
+        const r=over.getBoundingClientRect(); const after=(e.clientY-r.top)>r.height/2;
+        sub.insertBefore(dragEl, after?over.nextSibling:over);
+      } });
+    toc.addEventListener('drop',e=>{ if(editing && dragEl) e.preventDefault(); });
   })();
 
   /* ===== What's-new chips → jump to the relevant card ===== */
@@ -5129,12 +5195,8 @@ body.flow-locked{ overflow:hidden; }
     window.LC.init(document.getElementById('sa-chart-sdl'),{
       tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},
       legend:{top:0,data:['Outpatient','Emergency','Inpatient'],icon:'roundRect',itemWidth:11,itemHeight:11,textStyle:{color:'#5e6e82',fontSize:11}},
-      grid:{left:168,right:34,top:30,bottom:34},
-      dataZoom:[
-        {type:'inside',yAxisIndex:0,zoomLock:true,moveOnMouseWheel:true,startValue:4,endValue:9},
-        {type:'slider',yAxisIndex:0,zoomLock:true,startValue:4,endValue:9,width:7,right:8,top:30,bottom:34,showDetail:false,brushSelect:false,handleSize:0,fillerColor:'rgba(44,123,229,.3)',borderColor:'transparent',backgroundColor:'rgba(116,129,148,.12)'}
-      ],
-      xAxis:{type:'value',axisLabel:axL,splitLine:split,position:'bottom'},
+      grid:{left:168,right:20,top:46,bottom:8},
+      xAxis:{type:'value',axisLabel:axL,splitLine:split,position:'top'},
       yAxis:{type:'category',data:sdl.map(x=>x[0]),axisLabel:{color:'#5e6e82',fontSize:11,fontFamily:'Poppins, sans-serif'},axisLine:axLine,axisTick:{show:false}},
       series:[
         {name:'Outpatient',type:'bar',stack:'t',barMaxWidth:16,itemStyle:{color:C.out,borderRadius:[0,0,0,0]},data:sdl.map(x=>Math.round(x[1]*0.8))},
