@@ -400,7 +400,7 @@
   .toc-sub .toc-item.active::before{ content:''; position:absolute; left:calc(-.2rem - 1px); top:.38rem; bottom:.38rem; width:2px; background:var(--primary); }
   /* Edit-layout switch at the bottom of the sidebar */
   .toc-editswitch{ display:none; }
-  body.nav-sidebar .toc-editswitch, body.nav-synopsis .toc-editswitch{ display:flex; align-items:center; justify-content:space-between; gap:.5rem; width:100%;
+  body.nav-sidebar .toc-editswitch, body.nav-synopsis .toc-editswitch{ display:flex; align-items:center; justify-content:flex-start; gap:.55rem; width:100%;
     margin-top:1rem; padding:.4rem .65rem 0; font-size:0.875rem; font-weight:500; color:var(--gray-700);
     background:none; border:none; cursor:pointer; transition:color .14s; }
   .tes-label{ display:inline-flex; align-items:center; }
@@ -455,10 +455,11 @@
   .panel-title{ font-weight:600; color:var(--gray-900); font-size:1.05rem; margin:0; white-space:nowrap; display:flex; align-items:center; gap:.5rem; }
   .panel-body{ padding:1rem; }
   /* affiliations with dates */
-  .affil-list{ list-style:none; margin:.2rem 0 0; padding:0; display:flex; flex-direction:column; gap:.3rem; }
-  .affil-list li{ display:flex; align-items:baseline; gap:.6rem; font-size:.9rem; }
-  .affil-date{ flex:none; font-variant-numeric:tabular-nums; color:var(--gray-600); font-weight:600; min-width:74px; }
-  .affil-name{ color:var(--gray-800); }
+  .affil-list{ list-style:none; margin:.45rem 0 0; padding:0; display:flex; flex-direction:column; gap:.12rem; }
+  .affil-list li{ display:flex; align-items:center; gap:.65rem; font-size:.9rem; padding:.38rem .55rem; margin:0 -.55rem; border-radius:.45rem; transition:background .12s; }
+  .affil-list li:hover{ background:var(--gray-100); }
+  .affil-date{ flex:none; font-variant-numeric:tabular-nums; color:var(--primary); font-weight:600; font-size:.76rem; letter-spacing:.01em; background:#eef5ff; border-radius:1rem; padding:.16rem .55rem; }
+  .affil-name{ color:var(--gray-800); font-weight:500; line-height:1.3; }
   /* medication / pharmacy clarifier banner */
   .meds-note{ display:flex; align-items:flex-start; gap:.5rem; margin:.9rem 1.25rem .9rem; padding:.6rem .8rem; background:#eef5ff; border:1px solid #cfe1fb; border-radius:.45rem; font-size:.84rem; color:var(--gray-700); max-width:600px; }
   .meds-note .svg-ico{ width:16px; height:16px; color:var(--primary); flex:none; margin-top:.1rem; }
@@ -1335,15 +1336,14 @@
   /* ===== Version 2: Patient Synopsis layout (nav-synopsis) ===== */
   .syn-head{ display:none; }
   .nav-patient-chip{ display:none; }
-  body.nav-synopsis .patient-header{ display:none; }
+  body.nav-synopsis .patient-header{ position:sticky; top:var(--nav-h,62px); z-index:1021; }   /* V2 uses the same header as V1 */
   .patient-search{ display:none !important; }   /* search + scope dropdown hidden for now */
   body.nav-synopsis .cat-subnav, body.nav-synopsis .ov-rail{ display:none !important; }
   body.nav-synopsis .layout{ display:flex; gap:3rem; align-items:flex-start; }   /* left nav + content, like Version 1 */
   body.nav-synopsis .content{ flex:1 1 auto; min-width:0; }
   body.nav-synopsis .cat-heading{ display:none; }
-  /* synopsis header spans the full page width above the sidebar + content */
-  body.nav-synopsis .syn-head{ display:block; position:sticky; top:var(--nav-h,63px); z-index:30; background:var(--body-bg);
-    margin:-1.25rem -1.5rem 1.25rem; padding:.45rem 1.5rem .85rem; border-bottom:1px solid var(--gray-300); }
+  /* V2 now uses the Version 1 patient header, so the synopsis title row is hidden */
+  body.nav-synopsis .syn-head{ display:none; }
   /* centered patient chip in the top bar */
   body.nav-sidebar .toc > .nav-patient-chip,
   body.nav-synopsis .toc > .nav-patient-chip{ display:flex; align-items:center; gap:.55rem; background:#fff; border:1px solid var(--gray-300); border-radius:.55rem; padding:.5rem .6rem; margin-bottom:.85rem; box-shadow:0 1px 3px rgba(18,38,63,.08); cursor:pointer; transition:box-shadow .14s, border-color .14s, background .14s; }
@@ -2324,9 +2324,15 @@ body.flow-locked{ overflow:hidden; }
       <select class="mini-select v1-only"><option>Lookback: 3 years</option></select>
       <select class="mini-select v1-only"><option>Layout: care coordinator</option></select>
       <button class="ph-clear v2-only" id="ph-clear">Clear filters</button>
-      <button class="notes-btn has-label v2-only active" id="ph-overview-btn" title="Patient overview"><svg class="svg-ico"><use href="#i-person"/></svg><span>Overview</span></button>
+      <span class="daterange ph-daterange v2-only" id="ph-daterange">
+        <span class="date-field dr-start"><input type="text" value="05/27/2026" readonly placeholder="Start date"><span class="cal"><svg class="svg-ico"><use href="#i-calendar"/></svg></span></span>
+        <span class="dr-sep">–</span>
+        <span class="date-field dr-end"><input type="text" value="11/27/2026" readonly placeholder="End date"><span class="cal"><svg class="svg-ico"><use href="#i-calendar"/></svg></span></span>
+        <span class="dr-cal"><svg class="svg-ico"><use href="#i-calendar"/></svg></span>
+      </span>
       <button class="notes-btn has-label v2-only" id="ph-filter-btn" title="Filters"><svg class="svg-ico"><use href="#i-filter"/></svg><span>Filters</span><span class="fb-dot"></span></button>
       <button class="notes-btn has-label v2-only" id="ph-history-btn" title="Patient history" data-hx-hub><svg class="svg-ico"><use href="#i-history"/></svg><span>History</span></button>
+      <button class="notes-btn has-label v2-only active" id="ph-overview-btn" title="Patient overview"><svg class="svg-ico"><use href="#i-person"/></svg><span>Overview</span></button>
       <a href="#" class="btn-ghost v1-only"><svg class="svg-ico"><use href="#i-note"/></svg> Notes (0)</a>
       <button class="btn-primary" id="ph-addnote-btn"><svg class="svg-ico"><use href="#i-note"/></svg>Notes<span class="notes-count" id="ph-notes-badge">3</span></button>
     </div>
@@ -4503,7 +4509,7 @@ body.flow-locked{ overflow:hidden; }
     const toc=document.getElementById('toc'); if(!toc) return;
     const btn=document.createElement('button');
     btn.type='button'; btn.className='toc-editswitch'; btn.id='toc-editbtn'; btn.setAttribute('role','switch'); btn.setAttribute('aria-checked','false');
-    btn.innerHTML='<span class="tes-label">Edit layout</span><span class="tes-track"><span class="tes-knob"></span></span>';
+    btn.innerHTML='<span class="tes-track"><span class="tes-knob"></span></span><span class="tes-label">Edit layout</span>';
     toc.appendChild(btn);
 
     let editing=false, dragEl=null;
