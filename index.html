@@ -418,7 +418,6 @@
   body.nav-editing .toc-item{ position:relative; cursor:grab; padding-right:3.9rem; }
   body.nav-editing .toc-item:hover{ background:var(--gray-100); }
   body.nav-editing .toc-item.dragging{ opacity:.4; cursor:grabbing; background:#eaf2fe; }
-  body.nav-editing .toc-item.hidden{ opacity:.5; }
   body.nav-editing .toc-item .ti-new, body.nav-editing .toc-item .ti-count,
   body.nav-editing .toc-item .ti-alert, body.nav-editing .toc-item .ti-sub{ display:none; }
   body.nav-editing .toc-item .ti-acts{ display:inline-flex; align-items:center; gap:.1rem; position:absolute; right:.35rem; top:.3rem; }
@@ -458,10 +457,11 @@
   .panel-title{ font-weight:600; color:var(--gray-900); font-size:1.05rem; margin:0; white-space:nowrap; display:flex; align-items:center; gap:.5rem; }
   .panel-body{ padding:1rem; }
   /* affiliations with dates */
-  .affil-list{ list-style:none; margin:.45rem 0 0; padding:0; display:flex; flex-direction:column; gap:.3rem; }
-  .affil-list li{ display:flex; align-items:baseline; gap:.9rem; font-size:.9rem; }
-  .affil-date{ flex:none; font-variant-numeric:tabular-nums; color:var(--gray-600); font-weight:500; min-width:84px; }
-  .affil-name{ color:var(--gray-800); min-width:0; }
+  .affil-list{ list-style:none; margin:.55rem 0 0; padding:0; font-size:.9rem;
+    display:grid; grid-template-columns:auto 1fr; column-gap:1.2rem; row-gap:.7rem; align-items:baseline; }
+  .affil-list li{ display:contents; }
+  .affil-date{ font-variant-numeric:tabular-nums; color:var(--gray-600); font-weight:500; white-space:nowrap; }
+  .affil-name{ color:var(--gray-800); }
   /* medication / pharmacy clarifier banner */
   .meds-note{ display:flex; align-items:flex-start; gap:.5rem; margin:.9rem 1.25rem .9rem; padding:.6rem .8rem; background:#eef5ff; border:1px solid #cfe1fb; border-radius:.45rem; font-size:.84rem; color:var(--gray-700); }
   .meds-note .svg-ico{ width:16px; height:16px; color:var(--primary); flex:none; margin-top:.1rem; }
@@ -1343,7 +1343,7 @@
   body.nav-synopsis .cat-subnav, body.nav-synopsis .ov-rail{ display:none !important; }
   body.nav-synopsis .layout{ display:flex; gap:3rem; align-items:flex-start; }   /* left nav + content, like Version 1 */
   body.nav-synopsis .content{ flex:1 1 auto; min-width:0; }
-  body.nav-synopsis .cat-heading{ display:none; }
+  body.nav-synopsis .cat-heading, body.nav-sidebar .cat-heading{ display:none; }   /* sidebar nav already groups sections */
   /* V2 now uses the Version 1 patient header, so the synopsis title row is hidden */
   body.nav-synopsis .syn-head{ display:none; }
   /* centered patient chip in the top bar */
