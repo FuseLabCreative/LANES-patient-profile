@@ -58,7 +58,8 @@
   .nav-help-left{ margin-left:.4rem; }
   /* labeled Feedback button (icon + text) */
   .nav-help-icon{ width:auto; height:37px; gap:.35rem; padding:0 .7rem; font-size:1.05rem; }
-  .nav-help-chev{ width:13px; height:13px; opacity:.8; }
+  .nav-help-chev{ width:13px; height:13px; opacity:.8; transition:transform .16s ease; }
+  .nav-help-icon.open .nav-help-chev{ transform:rotate(180deg); }
   .nav-help-label{ font-size:.9rem; font-weight:500; line-height:1; }
   /* Version 1 keeps the right-side icon; Version 2 uses the text link next to the Demo badge */
   body.nav-sidebar .nav-help-left,
@@ -463,7 +464,7 @@
   .affil-date{ flex:none; font-variant-numeric:tabular-nums; color:var(--primary); font-weight:600; font-size:.76rem; letter-spacing:.01em; background:#eef5ff; border-radius:1rem; padding:.16rem .55rem; }
   .affil-name{ color:var(--gray-800); font-weight:500; line-height:1.3; }
   /* medication / pharmacy clarifier banner */
-  .meds-note{ display:flex; align-items:flex-start; gap:.5rem; margin:.9rem 1.25rem .9rem; padding:.6rem .8rem; background:#eef5ff; border:1px solid #cfe1fb; border-radius:.45rem; font-size:.84rem; color:var(--gray-700); max-width:600px; }
+  .meds-note{ display:flex; align-items:flex-start; gap:.5rem; margin:.9rem 1.25rem .9rem; padding:.6rem .8rem; background:#eef5ff; border:1px solid #cfe1fb; border-radius:.45rem; font-size:.84rem; color:var(--gray-700); }
   .meds-note .svg-ico{ width:16px; height:16px; color:var(--primary); flex:none; margin-top:.1rem; }
   .meds-note a{ color:var(--primary); font-weight:600; }
   .demo-hint{ display:flex; align-items:flex-start; gap:.45rem; margin-top:.7rem; padding-top:.7rem; border-top:1px dashed var(--gray-300); font-size:.8rem; color:var(--gray-600); line-height:1.4; max-width:600px; }
@@ -702,7 +703,7 @@
   .sub{ color:var(--gray-500); font-size:0.875rem; }
   .act-link{ font-size:0.875rem; margin-right:.6rem; }
   .table-note{ padding:.6rem 1rem; font-size:0.875rem; color:var(--gray-500); background:var(--gray-100); border-top:1px solid var(--gray-200); }
-  .table-note{ max-width:600px; }
+  .table-note .tn-inner{ display:block; max-width:600px; }   /* full-width grey background, text capped at 600px */
   .table-footer{ padding:.65rem 1rem; color:var(--gray-600); font-size:0.875rem; background:var(--gray-100); }
 
   .doc-icon{ font-size:1.05rem; display:inline-flex; }
@@ -2609,7 +2610,7 @@ body.flow-locked{ overflow:hidden; }
           </tbody>
         </table>
       </div>
-      <div class="table-note">Format key — CDA: structured summary from the source. Aggregated: compiled by LANES. PDF: original file from the source. Records from 1 facility are not shown because the patient opted out. <a href="#">See consent</a></div>
+      <div class="table-note"><span class="tn-inner">Format key — CDA: structured summary from the source. Aggregated: compiled by LANES. PDF: original file from the source. Records from 1 facility are not shown because the patient opted out. <a href="#">See consent</a></span></div>
       <div class="lanes-pagination">
         <span>1 to 10 of 174</span>
         <div class="pg-controls"><button class="pg-btn icon"><svg class="svg-ico"><use href="#i-cl"/></svg></button><span style="padding:0 .4rem;">Page 1 of 18</span><button class="pg-btn icon"><svg class="svg-ico"><use href="#i-cr"/></svg></button></div>
@@ -2665,7 +2666,7 @@ body.flow-locked{ overflow:hidden; }
           </div>
         </div>
       </div>
-      <div class="table-note">All 9 orders are new since 02/03/2024. LA County DHS: LA County Department of Health Services.</div>
+      <div class="table-note"><span class="tn-inner">All 9 orders are new since 02/03/2024. LA County DHS: LA County Department of Health Services.</span></div>
     </section>
 
     <!-- ===== Medications ===== -->
@@ -2759,7 +2760,7 @@ body.flow-locked{ overflow:hidden; }
           <select class="field"><option>Substance: all</option></select>
         </div>
       </div>
-      <div class="table-note" style="background:#fff;border-top:none;color:var(--gray-600);">Sources disagree — 2 records report no known allergies; 8 list codeine or Haldol.</div>
+      <div class="table-note" style="background:#fff;border-top:none;color:var(--gray-600);"><span class="tn-inner">Sources disagree — 2 records report no known allergies; 8 list codeine or Haldol.</span></div>
       <div class="table-scroll">
         <table class="lanes-table">
           <thead><tr><th>Date</th><th>Substance</th><th>Reaction</th><th>Source</th></tr></thead>
@@ -2968,7 +2969,7 @@ body.flow-locked{ overflow:hidden; }
     <!-- ===== Consent by source ===== -->
     <section class="panel">
       <div class="panel-header"><h6 class="panel-title">Consent by source <span class="sn-count">30</span></h6></div>
-      <div class="table-note" style="background:#fff;border-top:none;color:var(--gray-600);">Opted out 1 facility. Records from that facility are not shown on this page. The facility is not named, to protect the patient's privacy.</div>
+      <div class="table-note" style="background:#fff;border-top:none;color:var(--gray-600);"><span class="tn-inner">Opted out 1 facility. Records from that facility are not shown on this page. The facility is not named, to protect the patient's privacy.</span></div>
       <div class="table-scroll-sm">
         <table class="lanes-table">
           <thead><tr><th>Date</th><th>State</th><th>Source</th></tr></thead>
