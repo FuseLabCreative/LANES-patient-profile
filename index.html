@@ -1568,9 +1568,10 @@ body.flow-locked{ overflow:hidden; }
 
 .portal-screen .lanes-navbar{ position:sticky; top:0; z-index:1030; }
 .sa-pagehead{ display:flex; align-items:center; gap:.75rem; flex:none; }
-.sa-back{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border:none; background:none; color:var(--gray-600); border-radius:.45rem; cursor:pointer; margin-left:-.45rem; }
-.sa-back:hover{ background:var(--gray-200); color:var(--gray-900); }
-.sa-back .svg-ico{ width:22px; height:22px; }
+/* Smart Alerts header back button — identical to the patient header .ph-back (ghost) */
+.sa-headback{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border:none; background:none; color:var(--gray-600); border-radius:50%; cursor:pointer; padding:0; transition:background .12s, color .12s; }
+.sa-headback:hover{ background:var(--gray-200); color:var(--gray-900); }
+.sa-headback .svg-ico{ width:20px; height:20px; }
 .sa-pagehead .sa-clinic-btn{ padding:0; margin-left:0; align-items:center; gap:.85rem; }
 .sa-pagehead .sa-clinic-btn:hover{ background:none; }
 .sa-pagehead .sa-clinic-name{ font-size:1.6rem; font-weight:400; line-height:1.15; }
@@ -2195,7 +2196,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
   <div class="nav-host"></div>
   <div class="sa-headband"><div class="sa-headband-inner">
     <div class="sa-pagehead">
-      <button type="button" class="sa-back js-back-home" title="Back to home"><svg class="svg-ico"><use href="#i-cl"/></svg></button>
+      <button type="button" class="sa-headback js-back-home" title="Back to home"><svg class="svg-ico"><use href="#i-cl"/></svg></button>
       <div class="sa-clinic" id="sa-clinic">
         <span class="sa-clinic-text">
           <nav class="ph-crumb sa-crumb" aria-label="Breadcrumb">
