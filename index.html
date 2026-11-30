@@ -57,7 +57,7 @@
   .nav-bc-home:hover{ text-decoration:underline; }
   .nav-bc-sep{ color:rgba(11,59,102,.45); }
   .nav-bc-cur{ color:#0b3b66; font-weight:600; }
-  body.at-home .nav-home-btn, body.at-home .nav-breadcrumb{ display:none !important; }   /* already home → no back/breadcrumb on the Find-a-patient page */
+  .nav-home-btn, .nav-breadcrumb{ display:none !important; }   /* hidden for now — back + breadcrumb live in the page header */
   .lanes-logo-img{ height:42px; width:auto; display:block; transform:translateY(-19%); }
   .demo-badge{ display:none !important; }   /* demo-mode badge hidden for now */
   .demo-badge-orig{ background:var(--danger); color:#fff; font-weight:600; font-size:0.875rem; letter-spacing:.06em;
@@ -280,6 +280,21 @@
   .ph-id{ display:flex; align-items:baseline; gap:.75rem; flex-wrap:wrap; }
   .ph-name{ font-size:1.5rem; font-weight:700; color:var(--gray-900); line-height:1.1; }
   .ph-meta{ color:var(--gray-600); font-size:0.875rem; }
+  /* Back icon button on the left of the page header */
+  .ph-back{ display:none; align-items:center; justify-content:center; width:38px; height:38px; flex:0 0 auto;
+    border:1px solid var(--gray-300); background:#fff; border-radius:50%; color:var(--gray-700); cursor:pointer; padding:0;
+    transition:background .12s, border-color .12s; }
+  .ph-back:hover{ background:var(--gray-200); border-color:var(--gray-400); }
+  .ph-back .svg-ico{ width:17px; height:17px; }
+  body.flow-synopsis .ph-back{ display:inline-flex; }
+  /* Breadcrumb under the patient title */
+  .ph-crumb{ display:flex; align-items:center; gap:.4rem; font-size:.8rem; font-weight:500; margin-top:.2rem; }
+  .ph-crumb a{ color:var(--primary); text-decoration:none; cursor:pointer; }
+  .ph-crumb a:hover{ text-decoration:underline; }
+  .ph-crumb .phc-sep{ color:var(--gray-400); }
+  .ph-crumb .phc-cur{ color:var(--gray-500); font-weight:600; }
+  .ph-crumb .phc-alerts, .ph-crumb .phc-sep-alerts{ display:none; }
+  .ph-crumb.show-alerts .phc-alerts, .ph-crumb.show-alerts .phc-sep-alerts{ display:inline; }
   .ph-tags{ display:flex; gap:.4rem; flex-wrap:wrap; }
   .tag{ background:var(--gray-200); color:var(--gray-800); font-size:0.875rem; font-weight:500;
     padding:.2rem .55rem; border-radius:.3rem; white-space:nowrap; }
@@ -2364,12 +2379,20 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
 <!-- ============ PATIENT HEADER ============ -->
 <div class="patient-header">
   <div class="ph-row">
+    <button type="button" class="ph-back" id="ph-back" title="Back"><svg class="svg-ico"><use href="#i-cl"/></svg></button>
     <div class="ph-avatar">MS</div>
     <div class="ph-id">
       <span class="hdr-nameline">
         <span class="ph-name">Maria Sanchez</span>
       </span>
       <span class="ph-meta">DOB 01/01/2001 · 23 yrs · Female · MRN 00482915</span>
+      <nav class="ph-crumb" id="ph-crumb" aria-label="Breadcrumb">
+        <a href="#" class="phc-home" data-go="select">Home</a>
+        <span class="phc-sep phc-sep-alerts">/</span>
+        <a href="#" class="phc-alerts" data-go="alerts">Smart Alerts</a>
+        <span class="phc-sep">/</span>
+        <span class="phc-cur">Patient profile</span>
+      </nav>
     </div>
     <!-- Patient tags hidden for now — remove display:none to restore -->
     <div class="ph-tags" style="display:none;">
@@ -4741,7 +4764,10 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
 (function(){
   const scrSelect=document.getElementById('scr-select'), scrAlerts=document.getElementById('scr-alerts'), scrAudit=document.getElementById('scr-audit');
   function setLogos(){ const s=document.querySelector('.lanes-navbar .lanes-logo-img'); if(s&&s.src) document.querySelectorAll('.ps-logo-img').forEach(i=>{ i.src=s.src; }); }
+  let curScreen='select';       // screen currently shown
+  let synopsisFrom='select';    // where the patient profile was entered from (select | alerts)
   function show(which){
+    if(which==='synopsis') synopsisFrom = (curScreen==='alerts') ? 'alerts' : 'select';
     scrSelect.classList.toggle('active', which==='select');
     scrAlerts.classList.toggle('active', which==='alerts');
     if(scrAudit) scrAudit.classList.toggle('active', which==='audit');
@@ -4750,12 +4776,22 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     document.body.classList.toggle('at-home', which==='select');
     const bcMap={ synopsis:'Patient profile', alerts:'Smart Alerts', audit:'Audit Reports' };
     const cur=bcMap[which]||''; document.querySelectorAll('.nav-bc-cur').forEach(el=>el.textContent=cur);
+    // page-header breadcrumb: show the Smart Alerts hop only when the profile was reached via alerts
+    const crumb=document.getElementById('ph-crumb');
+    if(crumb) crumb.classList.toggle('show-alerts', synopsisFrom==='alerts');
+    curScreen=which;
     window.scrollTo(0,0);
     if(which==='alerts') setTimeout(renderCharts, 60);
     if(which==='synopsis') window.dispatchEvent(new Event('resize'));
   }
   window.LANESflow={ show };
   document.addEventListener('click', e=>{ if(e.target.closest('.js-back-home')){ e.preventDefault(); show('select'); } });
+  // page-header back button → up one level (to Smart Alerts if that's where we came from, else Home)
+  const phBack=document.getElementById('ph-back');
+  if(phBack) phBack.addEventListener('click', ()=>{ show(synopsisFrom==='alerts' ? 'alerts' : 'select'); });
+  // page-header breadcrumb links
+  const phCrumb=document.getElementById('ph-crumb');
+  if(phCrumb) phCrumb.addEventListener('click', e=>{ const a=e.target.closest('[data-go]'); if(!a) return; e.preventDefault(); show(a.getAttribute('data-go')); });
 
   /* ---- reusable attention tooltip ---- */
   (function tooltips(){
