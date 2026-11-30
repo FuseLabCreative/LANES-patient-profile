@@ -1716,7 +1716,8 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
 .cs-scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; padding-bottom:2rem; }
 .cs-empty{ color:var(--gray-500); font-size:.9rem; padding:1.5rem .25rem; }
 /* ---- select-screen standard page header (matches Patient / Clinics pages) ---- */
-.pfh-headband{ flex:none; background:var(--body-bg); border-bottom:1px solid var(--gray-300); }
+.pfh-headband{ display:none; }   /* page header hidden for now */
+.pfh-headband-orig{ flex:none; background:var(--body-bg); border-bottom:1px solid var(--gray-300); }
 .pfh-headband-inner{ width:100%; padding:.5rem 1.5rem; box-sizing:border-box; min-height:84px; display:flex; flex-direction:column; justify-content:center; }
 .pfh-title{ display:block; font-size:1.6rem; font-weight:400; color:var(--gray-900); line-height:1.15; margin:0; }
 .pfh-sub{ display:block; font-size:.875rem; color:var(--gray-500); line-height:1.4; margin:.2rem 0 0; max-width:600px; }
