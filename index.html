@@ -1617,6 +1617,11 @@ body.flow-locked{ overflow:hidden; }
 .sa-tab .sa-count{ background:var(--gray-200); color:var(--gray-700); font-size:.72rem; font-weight:600; border-radius:10px; padding:.05rem .5rem; }
 .sa-tab.active .sa-count{ background:var(--primary); color:#fff; }
 .sa-panel{ background:#fff; border:1px solid var(--gray-200); border-radius:.6rem; overflow:hidden; box-shadow:var(--card-shadow); }
+/* fullscreen view for the encounters table panel */
+.sa-panel.sa-fs{ position:fixed; inset:0; z-index:4000; margin:0; border:none; border-radius:0; box-shadow:none;
+  display:flex; flex-direction:column; min-height:0; }
+.sa-panel.sa-fs > .table-scroll{ height:auto !important; flex:1 1 auto; min-height:0; }
+body.sa-fs-open{ overflow:hidden; }
 .sa-table tbody tr{ background:#fff; }
 .sa-legend{ display:none; align-items:center; flex-wrap:wrap; gap:.5rem .75rem; padding:.7rem 1.25rem; background:#f8fafc; border-bottom:1px solid var(--gray-200); }
 .sa-legend-group{ display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; }
@@ -2155,6 +2160,7 @@ body.flow-locked{ overflow:hidden; }
             <div class="sa-search-exp"><input type="text" placeholder="Search" id="sa-search-input"><button class="hbtn" id="sa-search-close" type="button" title="Close"><svg class="svg-ico"><use href="#i-x"/></svg></button></div>
           </div>
           <button class="hbtn hbtn-labeled" id="sa-csv" type="button" title="Export CSV"><svg class="svg-ico"><use href="#i-download"/></svg><span>Export</span></button>
+          <button class="hbtn" id="sa-fullscreen" type="button" title="Full screen" aria-pressed="false"><svg class="svg-ico"><use href="#i-fullscreen"/></svg></button>
         </div>
       </div>
       <div class="sa-legend" id="sa-legend">
@@ -5199,6 +5205,14 @@ body.flow-locked{ overflow:hidden; }
     const bd=document.getElementById('sa-drawer-backdrop'); if(bd) bd.addEventListener('click',()=>openDrawer(false));
     document.addEventListener('keydown',e=>{ if(e.key==='Escape') openDrawer(false); });
     const csv=document.getElementById('sa-csv'); if(csv) csv.addEventListener('click',exportCSV);
+    const fsBtn=document.getElementById('sa-fullscreen');
+    if(fsBtn){ const panel=fsBtn.closest('.sa-panel'); const useEl=fsBtn.querySelector('use');
+      function setFS(on){ panel.classList.toggle('sa-fs',on); document.body.classList.toggle('sa-fs-open',on);
+        fsBtn.setAttribute('aria-pressed',on?'true':'false'); fsBtn.title=on?'Exit full screen':'Full screen';
+        if(useEl) useEl.setAttribute('href', on?'#i-x':'#i-fullscreen');
+        if(window.LC&&window.LC.resizeAll) window.LC.resizeAll(); }
+      fsBtn.addEventListener('click',()=>setFS(!panel.classList.contains('sa-fs')));
+      document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&panel.classList.contains('sa-fs')) setFS(false); }); }
     const sWrap=document.getElementById('sa-search-wrap'), sActions=document.getElementById('sa-actions'), sInput=document.getElementById('sa-search-input');
     const sOpen=document.getElementById('sa-search-open'), sClose=document.getElementById('sa-search-close');
     if(sOpen) sOpen.addEventListener('click',()=>{ sWrap.classList.add('open'); sActions.classList.add('searching'); setTimeout(()=>sInput.focus(),20); setTimeout(updateTabSep,30); });
