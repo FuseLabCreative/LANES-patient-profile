@@ -1864,6 +1864,12 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
 .sa-fld input:focus, .sa-fld select:focus{ outline:none; border-color:var(--primary); box-shadow:0 0 0 .18rem rgba(44,123,229,.15); }
 .sa-fld-check{ display:flex; align-items:center; gap:.5rem; font-size:.85rem; color:var(--gray-700); font-weight:500; margin-bottom:.1rem; cursor:pointer; }
 .sa-fld-check input{ width:16px; height:16px; height:auto; accent-color:var(--primary); }
+.sa-datefield{ display:flex; width:100%; }
+.sa-datefield input{ width:100%; height:38px; cursor:pointer; }
+.sa-datefield .cal{ right:.7rem; }
+/* "set" state so it's clear which filters have a value */
+.sa-datefield.sa-df-set input{ border-color:var(--primary); color:var(--gray-900); font-weight:500; background:#f3f8ff; }
+.sa-dd.sa-dd-set .sa-dd-btn{ border-color:var(--primary); color:var(--primary); font-weight:500; background:#f3f8ff; }
 .sa-vt-chips{ display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; min-height:40px; border:1px solid var(--gray-300); border-radius:.45rem; padding:.3rem .4rem; }
 .sa-vt-chip{ display:inline-flex; align-items:center; gap:.3rem; font-size:.8rem; font-weight:600; padding:.25rem .55rem; border-radius:.35rem; border:1px solid var(--gray-300); background:#fff; color:var(--gray-700); cursor:pointer; }
 .sa-vt-chip .svg-ico{ width:12px; height:12px; }
@@ -2227,8 +2233,12 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       <button class="filter-pop-x" id="sa-drawer-close" type="button" title="Close"><svg class="svg-ico"><use href="#i-x"/></svg></button>
     </div>
     <div class="sa-drawer-body">
-      <div class="sa-dfield"><label>From Date</label><input type="date" id="sa-f-from"></div>
-      <div class="sa-dfield"><label>To Date</label><input type="date" id="sa-f-to"></div>
+      <div class="sa-dfield"><label>From Date</label>
+        <div class="date-field sa-datefield" id="sa-f-from-wrap"><input type="text" id="sa-f-from" readonly placeholder="mm/dd/yyyy"><span class="cal"><svg class="svg-ico"><use href="#i-calendar"/></svg></span></div>
+      </div>
+      <div class="sa-dfield"><label>To Date</label>
+        <div class="date-field sa-datefield" id="sa-f-to-wrap"><input type="text" id="sa-f-to" readonly placeholder="mm/dd/yyyy"><span class="cal"><svg class="svg-ico"><use href="#i-calendar"/></svg></span></div>
+      </div>
       <div class="sa-dfield"><label class="sa-fld-check"><input type="checkbox" id="sa-f-exclude"> Exclude Selected Organizations</label></div>
       <div class="sa-dfield"><label>Patient groups / organizations</label>
         <div class="sa-checklist" id="sa-f-orgs">
@@ -5172,6 +5182,39 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
   function updateTabSep(){ const t=document.querySelector('.sa-tabhead .sa-tabs'), a=document.getElementById('sa-actions'); if(!t||!a) return; a.classList.toggle('sep', t.scrollWidth>t.clientWidth+1); }
 
   /* ---- filter drawer, visit-type chips, sort, CSV (wired once) ---- */
+  function attachDateCal(input){ if(!input||input.dataset.cal) return; input.dataset.cal='1';
+    const MM=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const wrap=input.closest('.date-field')||input.parentNode; wrap.style.position='relative';
+    const pop=document.createElement('div'); pop.className='cal-pop pf-cal-pop'; pop.style.display='none'; wrap.appendChild(pop);
+    const pad=n=>String(n).padStart(2,'0'); const fmt=d=>d?pad(d.getMonth()+1)+'/'+pad(d.getDate())+'/'+d.getFullYear():'';
+    const parse=s=>{ const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec((s||'').trim()); return m?new Date(+m[3],+m[1]-1,+m[2]):null; };
+    const nowY=new Date().getFullYear(); let selDate=parse(input.value);
+    let viewY=selDate?selDate.getFullYear():nowY, viewM=selDate?selDate.getMonth():new Date().getMonth();
+    function render(){ let h='<div class="cp-head"><button type="button" class="cp-nav" data-nav="-1">‹</button><span class="cp-selects">'+
+        '<select class="cp-msel" aria-label="Month">'+MM.map((m,i)=>'<option value="'+i+'"'+(i===viewM?' selected':'')+'>'+m+'</option>').join('')+'</select>'+
+        '<select class="cp-ysel" aria-label="Year">'+Array.from({length:nowY+1-1915+1},(_,i)=>nowY+1-i).map(y=>'<option'+(y===viewY?' selected':'')+'>'+y+'</option>').join('')+'</select>'+
+        '</span><button type="button" class="cp-nav" data-nav="1">›</button></div><div class="cp-grid">';
+      ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>h+='<span class="cp-dow-c">'+d+'</span>');
+      const first=new Date(viewY,viewM,1).getDay(), days=new Date(viewY,viewM+1,0).getDate();
+      for(let i=0;i<first;i++) h+='<span class="cp-day cp-empty"></span>';
+      for(let d=1;d<=days;d++){ const on=selDate&&selDate.getFullYear()===viewY&&selDate.getMonth()===viewM&&selDate.getDate()===d;
+        h+='<button type="button" class="cp-day cp-only'+(on?' cp-start':'')+'" data-d="'+d+'">'+d+'</button>'; }
+      h+='</div><div class="cp-foot"><button type="button" class="cp-clear">Clear</button><button type="button" class="cp-today" data-today>Today</button></div>';
+      pop.innerHTML=h; if(window.enhanceSelects) window.enhanceSelects(pop); }
+    function open(){ if(selDate){ viewY=selDate.getFullYear(); viewM=selDate.getMonth(); } render(); pop.classList.remove('pf-cal-up'); pop.style.display='block';
+      requestAnimationFrame(()=>{ const r=pop.getBoundingClientRect(); if(r.bottom>window.innerHeight-8) pop.classList.add('pf-cal-up'); }); }
+    function close(){ pop.style.display='none'; }
+    function setDate(d){ selDate=d; input.value=fmt(d); wrap.classList.toggle('sa-df-set', !!d); input.dispatchEvent(new Event('change')); }
+    wrap.classList.toggle('sa-df-set', !!selDate);
+    input.addEventListener('click',e=>{ e.stopPropagation(); if(pop.style.display==='none') open(); else close(); });
+    pop.addEventListener('change',e=>{ if(e.target.classList.contains('cp-msel')){ viewM=+e.target.value; render(); } else if(e.target.classList.contains('cp-ysel')){ viewY=+e.target.value; render(); } });
+    pop.addEventListener('click',e=>{ e.stopPropagation();
+      const nav=e.target.closest('.cp-nav'); if(nav){ viewM+=+nav.dataset.nav; if(viewM<0){viewM=11;viewY--;} if(viewM>11){viewM=0;viewY++;} render(); return; }
+      const day=e.target.closest('.cp-day:not(.cp-empty)'); if(day){ setDate(new Date(viewY,viewM,+day.dataset.d)); close(); return; }
+      if(e.target.closest('.cp-clear')){ setDate(null); render(); return; }
+      if(e.target.closest('[data-today]')){ const t=new Date(); viewY=t.getFullYear(); viewM=t.getMonth(); setDate(new Date(viewY,viewM,t.getDate())); close(); return; } });
+    document.addEventListener('click',e=>{ if(!wrap.contains(e.target)) close(); });
+  }
   function buildVtChips(){ const host=document.getElementById('sa-vt-chips'); if(!host) return; host.innerHTML='';
     VT.forEach(v=>{ const c=document.createElement('button'); c.type='button'; c.className='sa-vt-chip'+(vtFilter.includes(v)?' on':'');
       c.innerHTML='<svg class="svg-ico"><use href="#'+visitIcon(v)+'"/></svg>'+v;
@@ -5201,7 +5244,8 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
         d.addEventListener('click',()=>{ sel.selectedIndex=i; sel.dispatchEvent(new Event('change')); wrap.classList.remove('open'); }); menu.appendChild(d); });
       wrap.appendChild(btn); wrap.appendChild(menu);
       const val=btn.querySelector('.sa-dd-val');
-      const sync=()=>{ val.textContent=sel.options[sel.selectedIndex].textContent; menu.querySelectorAll('.sa-dd-opt').forEach((x,i)=>x.classList.toggle('sel', i===sel.selectedIndex)); };
+      const sync=()=>{ val.textContent=sel.options[sel.selectedIndex].textContent; menu.querySelectorAll('.sa-dd-opt').forEach((x,i)=>x.classList.toggle('sel', i===sel.selectedIndex));
+        wrap.classList.toggle('sa-dd-set', sel.selectedIndex>0); };
       sel.addEventListener('change', sync); sync();
       btn.addEventListener('click',e=>{ e.stopPropagation(); document.querySelectorAll('.sa-dd.open').forEach(m=>{ if(m!==wrap) m.classList.remove('open'); }); wrap.classList.toggle('open'); });
     });
@@ -5218,6 +5262,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
   }
   (function wireAlertsUI(){
     buildVtChips();
+    attachDateCal(document.getElementById('sa-f-from')); attachDateCal(document.getElementById('sa-f-to'));
     wireChecklist();
     enhanceSelects(document.getElementById('sa-drawer'));
     enhanceSelects(document.getElementById('notes-drawer'));
