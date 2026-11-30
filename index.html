@@ -4769,7 +4769,8 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     const qa=document.getElementById('qn-alerts'), qd=document.getElementById('qn-audit'), ab=document.getElementById('audit-back');
     if(qa) qa.addEventListener('click',()=>{ saCtx={ mode:'institution', depts:[], first:'', last:'', dob:'', mrn:'' };
       selectClinic(activeClinic || CLINICS[0]); });
-    if(qd) qd.addEventListener('click',()=>{ renderAudit(); show('audit'); });
+    // Audit Reports quick-link does not route anywhere for now
+    if(qd) qd.addEventListener('click',e=>{ e.preventDefault(); });
     if(ab) ab.addEventListener('click',()=>show('select'));
     let auditDone=false;
     function renderAudit(){
