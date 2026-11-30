@@ -280,15 +280,15 @@
   .ph-id{ display:flex; align-items:baseline; gap:.75rem; flex-wrap:wrap; }
   .ph-name{ font-size:1.5rem; font-weight:700; color:var(--gray-900); line-height:1.1; }
   .ph-meta{ color:var(--gray-600); font-size:0.875rem; }
-  /* Back icon button on the left of the page header */
+  /* Back icon button on the left of the page header (ghost) */
   .ph-back{ display:none; align-items:center; justify-content:center; width:38px; height:38px; flex:0 0 auto;
-    border:1px solid var(--gray-300); background:#fff; border-radius:50%; color:var(--gray-700); cursor:pointer; padding:0;
-    transition:background .12s, border-color .12s; }
-  .ph-back:hover{ background:var(--gray-200); border-color:var(--gray-400); }
-  .ph-back .svg-ico{ width:17px; height:17px; }
+    border:none; background:none; border-radius:50%; color:var(--gray-600); cursor:pointer; padding:0;
+    transition:background .12s, color .12s; }
+  .ph-back:hover{ background:var(--gray-200); color:var(--gray-900); }
+  .ph-back .svg-ico{ width:20px; height:20px; }
   body.flow-synopsis .ph-back{ display:inline-flex; }
-  /* Breadcrumb under the patient title */
-  .ph-crumb{ display:flex; align-items:center; gap:.4rem; font-size:.8rem; font-weight:500; margin-top:.2rem; }
+  /* Breadcrumb above the patient title */
+  .ph-crumb{ display:flex; align-items:center; gap:.4rem; font-size:.8rem; font-weight:500; margin:0 0 .1rem; }
   .ph-crumb a{ color:var(--primary); text-decoration:none; cursor:pointer; }
   .ph-crumb a:hover{ text-decoration:underline; }
   .ph-crumb .phc-sep{ color:var(--gray-400); }
@@ -2195,6 +2195,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
   <div class="nav-host"></div>
   <div class="sa-headband"><div class="sa-headband-inner">
     <div class="sa-pagehead">
+      <button type="button" class="sa-back js-back-home" title="Back to home"><svg class="svg-ico"><use href="#i-cl"/></svg></button>
       <div class="sa-clinic" id="sa-clinic">
         <span class="sa-clinic-text">
           <span class="hdr-nameline">
@@ -2382,10 +2383,6 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     <button type="button" class="ph-back" id="ph-back" title="Back"><svg class="svg-ico"><use href="#i-cl"/></svg></button>
     <div class="ph-avatar">MS</div>
     <div class="ph-id">
-      <span class="hdr-nameline">
-        <span class="ph-name">Maria Sanchez</span>
-      </span>
-      <span class="ph-meta">DOB 01/01/2001 · 23 yrs · Female · MRN 00482915</span>
       <nav class="ph-crumb" id="ph-crumb" aria-label="Breadcrumb">
         <a href="#" class="phc-home" data-go="select">Home</a>
         <span class="phc-sep phc-sep-alerts">/</span>
@@ -2393,6 +2390,10 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
         <span class="phc-sep">/</span>
         <span class="phc-cur">Patient profile</span>
       </nav>
+      <span class="hdr-nameline">
+        <span class="ph-name">Maria Sanchez</span>
+      </span>
+      <span class="ph-meta">DOB 01/01/2001 · 23 yrs · Female · MRN 00482915</span>
     </div>
     <!-- Patient tags hidden for now — remove display:none to restore -->
     <div class="ph-tags" style="display:none;">
