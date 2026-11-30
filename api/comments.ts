@@ -313,7 +313,9 @@ export function upstashStore(env: Env = typeof process === 'undefined' ? {} : pr
 }
 
 function upstashAt({ url, token }: Database): CommentStore {
-  const key = 'review-comments'
+  // COMMENTS_KEY namespaces this project's comments within a shared database, so projects that reuse one
+  // Upstash store (the team's single free Redis) keep their own threads; defaults to the kit's hash.
+  const key = (typeof process !== 'undefined' && process.env && process.env.COMMENTS_KEY) || 'review-comments'
   const command = async (...args: string[]) => {
     const response = await fetch(url, {
       method: 'POST',
