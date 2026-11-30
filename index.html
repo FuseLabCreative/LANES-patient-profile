@@ -1619,19 +1619,19 @@ body.flow-locked{ overflow:hidden; }
 .sa-panel{ background:#fff; border:1px solid var(--gray-200); border-radius:.6rem; overflow:hidden; box-shadow:var(--card-shadow); }
 /* fullscreen view for the encounters table panel — matches the section full-screen pattern (.sec-fp) */
 body.sa-fs-open{ overflow:hidden; }
-.sa-fp-backdrop{ position:fixed; inset:0; background:var(--body-bg); z-index:3990; }
-.sa-fp-head{ position:fixed; top:0; left:0; right:0; height:60px; display:flex; align-items:center; gap:.75rem; padding:1rem 1.5rem; z-index:4002; }
+.sa-fp-backdrop{ position:fixed; top:var(--nav-h,62px); left:0; right:0; bottom:0; background:var(--body-bg); z-index:900; }
+.sa-fp-head{ position:fixed; top:var(--nav-h,62px); left:0; right:0; height:56px; display:flex; align-items:center; gap:.75rem; padding:.85rem 1.5rem; z-index:960; }
 .sa-fp-back{ width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center; border:none; background:none; color:var(--gray-700); border-radius:.4rem; cursor:pointer; }
 .sa-fp-back:hover{ background:var(--gray-200); color:var(--gray-900); }
 .sa-fp-back .svg-ico{ width:20px; height:20px; }
 .sa-fp-title{ font-size:1.15rem; font-weight:600; color:var(--gray-900); display:flex; align-items:center; gap:.5rem; }
-/* table panel as a rounded card */
-.sa-panel.sa-fs{ position:fixed; top:60px; left:1.5rem; right:calc(340px + 3rem); bottom:1.5rem; z-index:4000; margin:0;
+/* table panel as a rounded card (below the navbar + header) */
+.sa-panel.sa-fs{ position:fixed; top:calc(var(--nav-h,62px) + 56px); left:1.5rem; right:calc(340px + 3rem); bottom:1.5rem; z-index:950; margin:0;
   border:1px solid var(--gray-200); border-radius:.6rem; box-shadow:none; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
 .sa-panel.sa-fs > .table-scroll{ height:auto !important; flex:1 1 auto; min-height:0; }
 /* filters as a rounded card docked on the right */
-body.sa-fs-open .sa-drawer{ top:60px; right:1.5rem; bottom:1.5rem; width:340px; max-width:340px; height:auto; transform:none;
-  border:1px solid var(--gray-200); border-radius:.6rem; box-shadow:none; z-index:4000; }
+body.sa-fs-open .sa-drawer{ top:calc(var(--nav-h,62px) + 56px); right:1.5rem; bottom:1.5rem; width:340px; max-width:340px; height:auto; transform:none;
+  border:1px solid var(--gray-200); border-radius:.6rem; box-shadow:none; z-index:950; }
 body.sa-fs-open .sa-drawer-backdrop{ display:none !important; }
 body.sa-fs-open #sa-drawer-close{ display:none; }
 body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
@@ -1938,6 +1938,11 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
 .sa-table thead th.sa-sticky-l{ z-index:3; background:var(--gray-100); box-shadow:5px 0 8px -7px rgba(43,48,58,.08); }
 .sa-table tbody tr:hover td.sa-sticky-l{ background:var(--gray-100); }
 .sa-table th.sa-sticky-r, .sa-table td.sa-sticky-r{ position:sticky; right:0; z-index:2; border-left:1px solid var(--gray-200); background:#f5f8fc; padding-left:1.25rem !important; }
+/* filler row stretches so the tinted Patient column fills the full body height */
+.sa-table{ height:100%; }
+.sa-fill-row{ height:100%; }
+.sa-fill-row td{ border:none !important; padding:0 !important; }
+.sa-fill-row td.sa-sticky-r{ border-left:1px solid var(--gray-200); }
 .sa-table td.sa-sticky-r{ box-shadow:-5px 0 8px -7px rgba(43,48,58,.1); }
 .sa-table thead th.sa-sticky-r{ z-index:3; background:var(--gray-100); box-shadow:-5px 0 8px -7px rgba(43,48,58,.08); }
 .sa-table tbody tr:hover td.sa-sticky-r{ background:#eef3fb; }
@@ -5105,6 +5110,10 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       tr.querySelector('.sa-pname').addEventListener('click',()=>show('synopsis'));
       tr.querySelector('.sa-xp-btn').addEventListener('click',e=>toggleDetail(tr,r,e.currentTarget));
       tb.appendChild(tr); });
+    // filler row: lets the sticky Patient-name column background fill the rest of the body height
+    const fill=document.createElement('tr'); fill.className='sa-fill-row'; fill.setAttribute('aria-hidden','true');
+    fill.innerHTML='<td class="sa-sticky-l"></td>'+'<td></td>'.repeat(10)+'<td class="sa-sticky-r"></td>';
+    tb.appendChild(fill);
     document.getElementById('sa-pager-info').textContent='Showing '+(total?start+1:0)+' to '+(start+shown.length)+' of '+total.toLocaleString()+(saMode==='patient'?' records':' encounters');
     const nav=document.getElementById('sa-pager-nav');
     nav.innerHTML='<button class="sa-pg-btn" id="sa-pg-prev" type="button"'+(curPage<=1?' disabled':'')+'><svg class="svg-ico"><use href="#i-cl"/></svg></button>'+
@@ -5220,7 +5229,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     const csv=document.getElementById('sa-csv'); if(csv) csv.addEventListener('click',exportCSV);
     const fsBtn=document.getElementById('sa-fullscreen');
     if(fsBtn){ const panel=fsBtn.closest('.sa-panel'); const screen=panel.closest('.portal-screen')||document.body; let head=null, backdrop=null;
-      function activeTabName(){ const t=document.querySelector('#sa-tabs .sa-tab.active, #sa-tabs .active'); return t?t.textContent.trim().replace(/\s+/g,' '):'Encounters'; }
+      function activeTabName(){ const t=document.querySelector('#sa-tabs .sa-tab.active, #sa-tabs .active'); return t?t.textContent.trim().replace(/\s+/g,' ').replace(/\s*\d[\d,]*\s*$/,''):'Encounters'; }
       function setFS(on){ panel.classList.toggle('sa-fs',on); document.body.classList.toggle('sa-fs-open',on);
         fsBtn.setAttribute('aria-pressed',on?'true':'false');
         try{ openDrawer(on); }catch(_){}   // show the Filters panel docked on the right while fullscreen
