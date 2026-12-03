@@ -799,6 +799,20 @@
   .kv dt:not(:last-of-type), .kv dd:not(:last-of-type){ border-bottom:1px solid var(--gray-200); }
   .kv a{ font-size:0.875rem; }
   .pending{ color:var(--gray-500); font-style:italic; }
+  /* multi-value fields (several phone numbers, several MRNs) */
+  .kv-multi{ display:flex; flex-direction:column; gap:.35rem; }
+  .kv-line{ display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+  .kv-val{ color:var(--gray-800); }
+  .kv-tag{ font-size:.66rem; font-weight:600; letter-spacing:.02em; text-transform:uppercase; color:var(--gray-600);
+    background:var(--gray-200); border-radius:999px; padding:.04rem .45rem; }
+  .kv-tag.primary{ color:var(--primary); background:rgba(44,123,229,.1); }
+  .kv-sub{ color:var(--gray-500); }
+  .kv-link{ display:inline-block; margin-top:.4rem; }
+  /* MRNs, each linked to a medical institution */
+  .kv-mrn{ display:flex; flex-direction:column; gap:.5rem; }
+  .mrn-line{ display:flex; flex-direction:column; gap:.05rem; }
+  .mrn-id{ font-weight:600; color:var(--gray-900); font-variant-numeric:tabular-nums; }
+  .mrn-org{ font-size:.78rem; color:var(--gray-600); line-height:1.3; }
 
   .stat-trio{ display:flex; gap:1.4rem; margin-bottom:.85rem; }
   .stat{ flex:1; text-align:left; background:none; padding:0; }
@@ -2620,10 +2634,26 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       <div class="ic-body">
       <dl class="kv">
         <dt>Name</dt><dd>Maria Sanchez · <a href="#" data-hx="name">Aliases &amp; name history</a></dd>
-        <dt>Phone</dt><dd>(213) 555-0147 · <a href="#" data-hx="phone">History</a></dd>
+        <dt>Phone</dt><dd>
+          <div class="kv-multi">
+            <div class="kv-line"><span class="kv-val">(213) 555-0147</span><span class="kv-tag primary">Mobile</span></div>
+            <div class="kv-line"><span class="kv-val">(213) 555-0199</span><span class="kv-tag">Home</span></div>
+            <div class="kv-line"><span class="kv-val">(323) 555-0112</span><span class="kv-tag">Work</span></div>
+          </div>
+          <a class="kv-link" href="#" data-hx="phone">Number history</a>
+        </dd>
         <dt>Email</dt><dd>m.sanchez@example.com · <a href="#" data-hx="phone">History</a></dd>
         <dt>Address</dt><dd>1457 S Bonnie Brae St, Los Angeles, CA 90006 · <a href="#" data-hx="address">History</a></dd>
-        <dt>Identifiers</dt><dd>MRN 00482915, policy ID · <a href="#" data-hx="source">View all</a></dd>
+        <dt>MRNs</dt><dd>
+          <div class="kv-mrn">
+            <div class="mrn-line"><span class="mrn-id">00482915</span><span class="mrn-org">Ronald Reagan UCLA Medical Center</span></div>
+            <div class="mrn-line"><span class="mrn-id">A1123398</span><span class="mrn-org">LAC + USC Medical Center</span></div>
+            <div class="mrn-line"><span class="mrn-id">SCC-55012</span><span class="mrn-org">Saban Community Clinic</span></div>
+            <div class="mrn-line"><span class="mrn-id">0049821</span><span class="mrn-org">Cedars-Sinai Medical Center</span></div>
+          </div>
+          <a class="kv-link" href="#" data-hx="source">All identifiers</a>
+        </dd>
+        <dt>Policy ID</dt><dd>HN-9087-442 · <span class="kv-sub">Health Net</span></dd>
         <dt>Languages</dt><dd>Spanish, English · <a href="#">Patient languages</a></dd>
         <dt>Contacts</dt><dd><a href="#" data-hx="contacts">Related persons and emergency contacts</a></dd>
         <dt>Race, ethnicity</dt><dd>Hispanic or Latino</dd>
@@ -3412,7 +3442,14 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     }
     // --- overview info-card extraction ---
     function icTitle(card){ const t=card.querySelector('.ic-title'); return t?t.textContent.trim().replace(/\s+/g,' '):'overview'; }
-    function ddValue(dd){ let v=''; dd.childNodes.forEach(n=>{ if(n.nodeType===3) v+=n.textContent; }); v=v.replace(/[·,\s]+$/,'').trim(); return v||dd.textContent.replace(/\s+/g,' ').trim(); }
+    function ddValue(dd){
+      const multi=dd.querySelector('.kv-multi, .kv-mrn');
+      if(multi){ return [...multi.children].map(line=>{
+        const val=line.querySelector('.kv-val, .mrn-id'); const tag=line.querySelector('.kv-tag, .mrn-org');
+        return (val?val.textContent.trim():line.textContent.trim())+(tag?' ('+tag.textContent.trim()+')':'');
+      }).join('; '); }
+      let v=''; dd.childNodes.forEach(n=>{ if(n.nodeType===3) v+=n.textContent; }); v=v.replace(/[·,\s]+$/,'').trim(); return v||dd.textContent.replace(/\s+/g,' ').trim();
+    }
     function exportInfoCard(card){
       const name=icTitle(card); let rows=null;
       const tbl=card.querySelector('table');
