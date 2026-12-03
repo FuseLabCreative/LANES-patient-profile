@@ -451,6 +451,9 @@
   body.nav-editing .toc-item .ti-new, body.nav-editing .toc-item .ti-count,
   body.nav-editing .toc-item .ti-alert, body.nav-editing .toc-item .ti-sub{ display:none; }
   body.nav-editing .toc-item .ti-acts{ display:inline-flex; align-items:center; gap:.1rem; position:absolute; right:.35rem; top:.3rem; }
+  /* edit-only nav items: hidden normally, shown only while reordering in Edit mode */
+  .toc-item.editonly{ display:none; }
+  body.nav-editing .toc-item.editonly{ display:block; }
   .ti-act{ width:21px; height:21px; display:inline-flex; align-items:center; justify-content:center; border:none; background:transparent;
     color:var(--gray-500); cursor:pointer; border-radius:.25rem; padding:0; }
   .ti-act:hover{ background:var(--gray-200); color:var(--gray-700); }
@@ -3146,7 +3149,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     </section>
 
     <!-- ===== Service Delivery Locations (chart) ===== -->
-    <section class="panel">
+    <section class="panel" id="sec-sdl">
       <div class="panel-header">
         <h6 class="panel-title">Service Delivery Locations</h6>
         <div class="header-tools">
@@ -3173,7 +3176,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     </section>
 
     <!-- ===== Clinical Timeline ===== -->
-    <section class="panel sec-auto">
+    <section class="panel sec-auto" id="sec-timeline">
       <div class="panel-header">
         <h6 class="panel-title">Clinical Timeline</h6>
         <div class="header-tools">
@@ -3262,7 +3265,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     </section>
 
     <!-- ===== Empty-state example (Immunizations, no data) ===== -->
-    <section class="panel sec-auto">
+    <section class="panel sec-auto" id="sec-immun">
       <div class="panel-header">
         <h6 class="panel-title">Immunizations</h6>
         <div class="header-tools">
@@ -3346,6 +3349,100 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       menus.forEach(x=>x.classList.remove('open')); if(!open) m.classList.add('open'); e.stopPropagation(); return; }
     if(!e.target.closest('.kebab-menu')) menus.forEach(x=>x.classList.remove('open'));
   });
+
+  /* ===== Export: every card section gets a working Export (CSV) action ===== */
+  (function(){
+    function cleanTitle(panel){
+      const t=panel.querySelector('.panel-title'); if(!t) return 'section';
+      let s=''; t.childNodes.forEach(n=>{ if(n.nodeType===3) s+=n.textContent; });
+      s=(s||t.textContent||'section').trim().replace(/\s+/g,' ');
+      return s||'section';
+    }
+    function csvCell(v){ v=(v==null?'':String(v)).replace(/\s+/g,' ').trim(); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+    function download(name, rows){
+      const csv=rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+      const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
+      const url=URL.createObjectURL(blob); const a=document.createElement('a');
+      a.href=url; a.download=name.replace(/[^\w.-]+/g,'_').replace(/^_+|_+$/g,'')+'.csv';
+      document.body.appendChild(a); a.click();
+      setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 120);
+    }
+    function rowsFromTable(tbl){
+      const rows=[]; const cell=td=>td.textContent;
+      tbl.querySelectorAll('thead tr').forEach(tr=>rows.push([...tr.children].map(cell)));
+      tbl.querySelectorAll('tbody tr').forEach(tr=>{ if(!tr.classList.contains('sa-fill-row')) rows.push([...tr.children].map(cell)); });
+      return rows;
+    }
+    function rowsFromChart(grid){
+      const rows=[['Location','Encounters']];
+      grid.querySelectorAll('.crow').forEach(r=>{
+        const label=r.querySelector('.clabel'); const title=label?(label.getAttribute('title')||''):'';
+        const m=/·\s*(\d+)\s*total/.exec(title);
+        rows.push([label?label.textContent.trim():'', m?m[1]:'']);
+      });
+      return rows;
+    }
+    function rowsFromTimeline(ctl){
+      const rows=[['Location','Admit','Discharge','Type']];
+      ctl.querySelectorAll('.ctl-card').forEach(c=>{
+        const title=(c.querySelector('.ctl-card-title')||{textContent:''}).textContent;
+        let admit='',disc='';
+        c.querySelectorAll('.ctl-card-row').forEach(r=>{ const t=r.textContent; if(/Admit/i.test(t)) admit=t.replace(/.*Admit:\s*/i,''); if(/Discharge/i.test(t)) disc=t.replace(/.*Discharge:\s*/i,''); });
+        const type=(c.querySelector('.ctl-card-type')||{textContent:''}).textContent;
+        rows.push([title,admit,disc,type]);
+      });
+      return rows;
+    }
+    function exportPanel(panel){
+      const name=cleanTitle(panel);
+      const tbl=panel.querySelector('.subpanel.active table.lanes-table, .subpanel.active table.result-table')
+             || panel.querySelector('table.lanes-table, table.result-table');
+      const ctl=panel.querySelector('.ctl');
+      const grid=panel.querySelector('.chart-grid');
+      let rows=null;
+      if(tbl) rows=rowsFromTable(tbl);
+      else if(ctl) rows=rowsFromTimeline(ctl);
+      else if(grid) rows=rowsFromChart(grid);
+      if(!rows || rows.length===0) rows=[['No data to display']];
+      download(name, rows);
+      return name;
+    }
+    // Inject an Export item into every card section's kebab menu
+    document.querySelectorAll('section.panel').forEach(function(panel){
+      const header=panel.querySelector('.panel-header'); if(!header) return;
+      let tools=header.querySelector('.header-tools');
+      if(!tools){ tools=document.createElement('div'); tools.className='header-tools'; header.appendChild(tools); }
+      let wrap=tools.querySelector('.kebab-wrap');
+      if(!wrap){
+        wrap=document.createElement('div'); wrap.className='kebab-wrap';
+        wrap.innerHTML='<button class="hbtn kebab-btn" title="More actions"><svg class="svg-ico"><use href="#i-dots"/></svg></button><div class="kebab-menu"></div>';
+        tools.appendChild(wrap);
+      }
+      const menu=wrap.querySelector('.kebab-menu');
+      if(menu && !menu.querySelector('[data-export]')){
+        const b=document.createElement('button'); b.className='kebab-item'; b.setAttribute('data-export','');
+        b.innerHTML='<svg class="svg-ico"><use href="#i-download"/></svg> Export CSV';
+        menu.insertBefore(b, menu.firstChild);
+      }
+    });
+    // Handle export clicks
+    document.addEventListener('click', function(e){
+      const b=e.target.closest('[data-export]'); if(!b) return;
+      e.preventDefault(); e.stopPropagation();
+      document.querySelectorAll('.kebab-menu').forEach(x=>x.classList.remove('open'));
+      const panel=b.closest('section.panel'); if(!panel) return;
+      const name=exportPanel(panel);
+      exportToast('Exported “'+name+'” as CSV');
+    });
+    function exportToast(msg){
+      let t=document.getElementById('app-toast');
+      if(!t){ t=document.createElement('div'); t.id='app-toast'; t.className='app-toast'; document.body.appendChild(t); }
+      t.innerHTML='<svg class="svg-ico"><use href="#i-check"/></svg><span></span>';
+      t.querySelector('span').textContent=msg;
+      requestAnimationFrame(()=>t.classList.add('show'));
+      clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'), 2600);
+    }
+  })();
 
   /* Expanding header search */
   document.addEventListener('click', function(e){
@@ -3434,9 +3531,9 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       { id:'cat-overview', label:'Overview', heading:false,
         items:[['sec-demographics','Demographics'],['sec-coverage','Coverage'],['sec-enc6','Last 6 months',{c:43}],['sec-readmissions','Readmissions',{c:4, alert:true}]] },
       { id:'cat-clinical', label:'Clinical', heading:true,
-        items:[['sec-problems','Problems',{c:241, sub:'1 new'}],['sec-allergies','Allergies',{c:10, alert:true, sub:'Sources disagree'}],['sec-medications','Medications',{c:62}],['sec-labs','Labs',{c:38, sub:'9 new'}],['sec-vitals','Vitals',{c:318}]] },
+        items:[['sec-problems','Problems',{c:241, sub:'1 new'}],['sec-allergies','Allergies',{c:10, alert:true, sub:'Sources disagree'}],['sec-medications','Medications',{c:62}],['sec-labs','Labs',{c:38, sub:'9 new'}],['sec-vitals','Vitals',{c:318}],['sec-immun','Immunizations',{editOnly:true}]] },
       { id:'cat-encdocs', label:'Records', heading:true,
-        items:[['sec-encounters','Encounters',{c:197}],['sec-loc','By location',{c:12}],['sec-documents','Documents',{c:34, sub:'2 new'}],['sec-procedures','Procedures',{c:14}]] },
+        items:[['sec-encounters','Encounters',{c:197}],['sec-loc','By location',{c:12}],['sec-documents','Documents',{c:34, sub:'2 new'}],['sec-procedures','Procedures',{c:14}],['sec-sdl','Service delivery',{editOnly:true}],['sec-timeline','Clinical timeline',{editOnly:true}]] },
       { id:'cat-social', label:'Social & consent', heading:true,
         items:[['sec-social','Social history',{c:9}],['sec-consent','Consent',{c:30}]] },
     ];
@@ -3499,7 +3596,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
 
     // --- build 2-level nav ---
     const toc = document.getElementById('toc');
-    const mkItem=(id,label,meta)=>{ meta=meta||{}; const d=document.createElement('div'); d.className='toc-item'; d.dataset.target=id;
+    const mkItem=(id,label,meta)=>{ meta=meta||{}; const d=document.createElement('div'); d.className='toc-item'+(meta.editOnly?' editonly':''); d.dataset.target=id;
       const isNew = meta.sub && /^\d+\s+new$/i.test(meta.sub);
       let h='<div class="ti-main"><span class="ti-label">'+label+'</span>';
       if(meta.alert) h+='<span class="ti-alert" data-tip="'+label+(meta.sub?' — '+meta.sub:' needs attention')+'"></span>';
