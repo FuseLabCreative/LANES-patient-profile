@@ -1456,6 +1456,9 @@
   .ic-expand{ margin-left:auto; width:30px; height:30px; border:none; background:none; color:var(--gray-500); border-radius:.375rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex:none; }
   .ic-expand .svg-ico{ width:15px; height:15px; }
   .ic-expand:hover{ background:var(--gray-100); color:var(--gray-800); }
+  .ic-export{ width:30px; height:30px; border:none; background:none; color:var(--gray-500); border-radius:.375rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .ic-export .svg-ico{ width:15px; height:15px; }
+  .ic-export:hover{ background:var(--gray-100); color:var(--gray-800); }
   body.ov-modal-open{ overflow:hidden; }
   .ov-modal{ position:fixed; inset:0; z-index:3000; display:flex; align-items:center; justify-content:center; padding:2rem; }
   .ov-modal-backdrop{ position:absolute; inset:0; background:rgba(18,38,63,.45); }
@@ -3407,6 +3410,24 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       download(name, rows);
       return name;
     }
+    // --- overview info-card extraction ---
+    function icTitle(card){ const t=card.querySelector('.ic-title'); return t?t.textContent.trim().replace(/\s+/g,' '):'overview'; }
+    function ddValue(dd){ let v=''; dd.childNodes.forEach(n=>{ if(n.nodeType===3) v+=n.textContent; }); v=v.replace(/[·,\s]+$/,'').trim(); return v||dd.textContent.replace(/\s+/g,' ').trim(); }
+    function exportInfoCard(card){
+      const name=icTitle(card); let rows=null;
+      const tbl=card.querySelector('table');
+      const dl=card.querySelector('dl.kv');
+      const stat=card.querySelector('.ov-stat'); const affil=card.querySelector('.affil-list');
+      if(tbl) rows=rowsFromTable(tbl);
+      else if(dl){ rows=[['Field','Value']]; dl.querySelectorAll('dt').forEach(dt=>{ const dd=dt.nextElementSibling; rows.push([dt.textContent, dd?ddValue(dd):'']); }); }
+      else if(stat||affil){ rows=[];
+        if(stat){ rows.push(['Metric','Count']); stat.querySelectorAll('.ov-kpi').forEach(k=>rows.push([(k.querySelector('.ov-kpi-lbl')||{textContent:''}).textContent,(k.querySelector('.ov-kpi-num')||{textContent:''}).textContent])); }
+        if(affil){ if(rows.length) rows.push([]); rows.push(['Affiliation date','Affiliation']); affil.querySelectorAll('li').forEach(li=>rows.push([(li.querySelector('.affil-date')||{textContent:''}).textContent,(li.querySelector('.affil-name')||{textContent:''}).textContent])); }
+      }
+      if(!rows || rows.length===0) rows=[['No data to display']];
+      download(name, rows);
+      return name;
+    }
     // Inject an Export item into every card section's kebab menu
     document.querySelectorAll('section.panel').forEach(function(panel){
       const header=panel.querySelector('.panel-header'); if(!header) return;
@@ -3425,13 +3446,26 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
         menu.insertBefore(b, menu.firstChild);
       }
     });
-    // Handle export clicks
+    // Inject an Export icon into every overview info-card header (those with an expand control)
+    document.querySelectorAll('#sec-overview .info-card').forEach(function(card){
+      const head=card.querySelector('.ic-head'); if(!head) return;
+      const expand=head.querySelector('.ic-expand'); if(!expand) return;
+      if(head.querySelector('.ic-export')) return;
+      const b=document.createElement('button'); b.type='button'; b.className='ic-export'; b.title='Export CSV'; b.setAttribute('data-export-ic','');
+      b.innerHTML='<svg class="svg-ico"><use href="#i-download"/></svg>';
+      head.appendChild(b);
+    });
+    // Handle export clicks (card sections + overview info-cards)
     document.addEventListener('click', function(e){
-      const b=e.target.closest('[data-export]'); if(!b) return;
+      const b=e.target.closest('[data-export], [data-export-ic]'); if(!b) return;
       e.preventDefault(); e.stopPropagation();
       document.querySelectorAll('.kebab-menu').forEach(x=>x.classList.remove('open'));
-      const panel=b.closest('section.panel'); if(!panel) return;
-      const name=exportPanel(panel);
+      const panel=b.closest('section.panel');
+      const ic=b.closest('.info-card');
+      let name;
+      if(panel) name=exportPanel(panel);
+      else if(ic) name=exportInfoCard(ic);
+      else return;
       exportToast('Exported “'+name+'” as CSV');
     });
     function exportToast(msg){
