@@ -480,6 +480,7 @@
     display:flex; flex-direction:column; }
   /* standardized card height — every section card is the same size; data scrolls inside */
   .main-grid > section{ height:500px; }
+  .main-grid > section.sec-auto{ height:auto; }
   .panel > .table-scroll, .panel > .table-scroll-sm, .panel > .labs-split{ flex:1 1 auto; min-height:0; }
   .subpanel.active{ display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
   .subpanel.active > .table-scroll, .subpanel.active > .table-scroll-sm{ flex:1 1 auto; min-height:0; }
@@ -836,6 +837,39 @@
     border-top:1px solid var(--chart-grid); margin-top:.35rem; padding-top:.3rem; }
   .chart-axis span{ transform:translateX(-50%); }
   .chart-axis span:first-child{ transform:none; } .chart-axis span:last-child{ transform:none; }
+
+  /* ===== Clinical Timeline ===== */
+  .ctl-scroll{ overflow-x:auto; overflow-y:hidden; padding:.5rem .25rem 1rem; }
+  .ctl{ position:relative; min-width:860px; padding-top:1.9rem; }
+  .ctl-line{ position:absolute; left:0; right:0; top:3.7rem; height:3px; border-radius:3px;
+    background:linear-gradient(90deg, var(--gray-300) 0%, var(--primary) 12%, var(--primary) 88%, var(--gray-300) 100%); }
+  .ctl-months{ position:relative; display:flex; }
+  .ctl-month{ flex:1 1 0; position:relative; text-align:left; }
+  .ctl-month-label{ font-size:.82rem; font-weight:500; font-style:italic; color:var(--gray-500); margin-bottom:.85rem; }
+  .ctl-dot{ position:absolute; top:1.55rem; left:0; width:13px; height:13px; border-radius:50%;
+    background:#fff; border:3px solid var(--primary); box-shadow:0 0 0 3px rgba(44,123,229,.12); }
+  .ctl-events{ display:flex; gap:1rem; margin-top:1.9rem; }
+  .ctl-col{ flex:1 1 0; display:flex; flex-direction:column; gap:.75rem; min-width:0; }
+  .ctl-card{ display:flex; gap:.6rem; background:var(--gray-100); border:1px solid var(--gray-200);
+    border-radius:.55rem; padding:.7rem .8rem; }
+  .ctl-card-ico{ flex:0 0 auto; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:rgba(44,123,229,.12); color:var(--primary); }
+  .ctl-card-ico .svg-ico{ width:15px; height:15px; }
+  .ctl-card-body{ min-width:0; }
+  .ctl-card-title{ font-size:.82rem; font-weight:600; color:var(--gray-900); line-height:1.25; }
+  .ctl-card-row{ font-size:.76rem; color:var(--gray-600); line-height:1.5; }
+  .ctl-card-row b{ font-weight:500; color:var(--gray-700); }
+  .ctl-card-type{ display:inline-block; margin-top:.35rem; font-size:.68rem; font-weight:600; letter-spacing:.02em;
+    text-transform:uppercase; color:var(--primary); background:rgba(44,123,229,.1); border-radius:999px; padding:.08rem .5rem; }
+
+  /* ===== Empty state ===== */
+  .panel-empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    gap:.55rem; padding:2.75rem 1.5rem; color:var(--gray-500); flex:1 1 auto; }
+  .panel-empty-ico{ width:48px; height:48px; border-radius:50%; background:var(--gray-200); color:var(--gray-400);
+    display:flex; align-items:center; justify-content:center; }
+  .panel-empty-ico .svg-ico{ width:22px; height:22px; }
+  .panel-empty-title{ font-size:.95rem; font-weight:600; color:var(--gray-700); }
+  .panel-empty-sub{ font-size:.82rem; color:var(--gray-500); max-width:320px; }
 
   /* sub-tabs */
   .subtabs{ display:flex; gap:.25rem; border-bottom:1px solid var(--gray-200); padding:0 1rem; }
@@ -3111,6 +3145,149 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       </div>
     </section>
 
+    <!-- ===== Service Delivery Locations (chart) ===== -->
+    <section class="panel">
+      <div class="panel-header">
+        <h6 class="panel-title">Service Delivery Locations</h6>
+        <div class="header-tools">
+          <span class="date-field"><input type="text" value="06/01/2026"><span class="cal"><svg class="svg-ico"><use href="#i-calendar"/></svg></span></span>
+          <span class="date-field"><input type="text" value="12/02/2026"><span class="cal"><svg class="svg-ico"><use href="#i-calendar"/></svg></span></span>
+          <div class="kebab-wrap">
+            <button class="hbtn kebab-btn" title="More actions"><svg class="svg-ico"><use href="#i-dots"/></svg></button>
+            <div class="kebab-menu">
+              <button class="kebab-item"><svg class="svg-ico"><use href="#i-fullscreen"/></svg> Full Screen</button>
+              <button class="kebab-item"><svg class="svg-ico"><use href="#i-printer"/></svg> Print</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="chart-title">Service Delivery Locations — last 6 months</div>
+        <div class="chart-legend">
+          <span><i class="sw-outpatient"></i>Outpatient</span>
+          <span><i class="sw-emergency"></i>Emergency</span>
+          <span><i class="sw-inpatient"></i>Inpatient</span>
+        </div>
+        <div class="chart-grid" id="sdl-chart"></div>
+      </div>
+    </section>
+
+    <!-- ===== Clinical Timeline ===== -->
+    <section class="panel sec-auto">
+      <div class="panel-header">
+        <h6 class="panel-title">Clinical Timeline</h6>
+        <div class="header-tools">
+          <button class="hbtn search-btn" title="Search"><svg class="svg-ico"><use href="#i-search"/></svg></button>
+          <div class="kebab-wrap">
+            <button class="hbtn kebab-btn" title="More actions"><svg class="svg-ico"><use href="#i-dots"/></svg></button>
+            <div class="kebab-menu"><button class="kebab-item"><svg class="svg-ico"><use href="#i-printer"/></svg> Print</button></div>
+          </div>
+          <div class="search-expand"><input type="text" class="field" placeholder="Search timeline…"><button class="hbtn search-close" title="Close"><svg class="svg-ico"><use href="#i-x"/></svg></button></div>
+        </div>
+      </div>
+      <div class="ctl-scroll">
+        <div class="ctl">
+          <div class="ctl-line"></div>
+          <div class="ctl-months">
+            <div class="ctl-month"><div class="ctl-month-label">2026-07</div><span class="ctl-dot"></span></div>
+            <div class="ctl-month"><div class="ctl-month-label">2026-08</div><span class="ctl-dot"></span></div>
+            <div class="ctl-month"><div class="ctl-month-label">2026-10</div><span class="ctl-dot"></span></div>
+            <div class="ctl-month"><div class="ctl-month-label">2026-11</div><span class="ctl-dot"></span></div>
+          </div>
+          <div class="ctl-events">
+            <div class="ctl-col">
+              <div class="ctl-card">
+                <div class="ctl-card-ico"><svg class="svg-ico"><use href="#i-calendar"/></svg></div>
+                <div class="ctl-card-body">
+                  <div class="ctl-card-title">Saban Community Clinic</div>
+                  <div class="ctl-card-row"><b>Admit:</b> 07/09/2026 08:12 AM (Thu)</div>
+                  <div class="ctl-card-row"><b>Discharge:</b> 07/09/2026 08:39 AM (Thu)</div>
+                  <span class="ctl-card-type">Outpatient</span>
+                </div>
+              </div>
+            </div>
+            <div class="ctl-col">
+              <div class="ctl-card">
+                <div class="ctl-card-ico"><svg class="svg-ico"><use href="#i-calendar"/></svg></div>
+                <div class="ctl-card-body">
+                  <div class="ctl-card-title">Saban Community Clinic</div>
+                  <div class="ctl-card-row"><b>Admit:</b> 08/31/2026 10:59 AM (Mon)</div>
+                  <div class="ctl-card-row"><b>Discharge:</b> 08/31/2026 11:22 AM (Mon)</div>
+                  <span class="ctl-card-type">Outpatient</span>
+                </div>
+              </div>
+            </div>
+            <div class="ctl-col">
+              <div class="ctl-card">
+                <div class="ctl-card-ico"><svg class="svg-ico"><use href="#i-calendar"/></svg></div>
+                <div class="ctl-card-body">
+                  <div class="ctl-card-title">Saban Community Clinic</div>
+                  <div class="ctl-card-row"><b>Admit:</b> 10/19/2026 02:16 PM (Mon)</div>
+                  <div class="ctl-card-row"><b>Discharge:</b> 10/19/2026 03:39 PM (Mon)</div>
+                  <span class="ctl-card-type">Outpatient</span>
+                </div>
+              </div>
+              <div class="ctl-card">
+                <div class="ctl-card-ico"><svg class="svg-ico"><use href="#i-calendar"/></svg></div>
+                <div class="ctl-card-body">
+                  <div class="ctl-card-title">Saban Community Clinic</div>
+                  <div class="ctl-card-row"><b>Admit:</b> 10/02/2026 03:26 PM (Fri)</div>
+                  <span class="ctl-card-type">Outpatient</span>
+                </div>
+              </div>
+            </div>
+            <div class="ctl-col">
+              <div class="ctl-card">
+                <div class="ctl-card-ico"><svg class="svg-ico"><use href="#i-calendar"/></svg></div>
+                <div class="ctl-card-body">
+                  <div class="ctl-card-title">Saban Community Clinic</div>
+                  <div class="ctl-card-row"><b>Admit:</b> 11/30/2026 09:58 AM (Mon)</div>
+                  <div class="ctl-card-row"><b>Discharge:</b> 11/30/2026 10:07 AM (Mon)</div>
+                  <span class="ctl-card-type">Outpatient</span>
+                </div>
+              </div>
+              <div class="ctl-card">
+                <div class="ctl-card-ico"><svg class="svg-ico"><use href="#i-calendar"/></svg></div>
+                <div class="ctl-card-body">
+                  <div class="ctl-card-title">Saban Community Clinic</div>
+                  <div class="ctl-card-row"><b>Admit:</b> 11/09/2026 12:49 PM (Mon)</div>
+                  <div class="ctl-card-row"><b>Discharge:</b> 11/09/2026 01:29 PM (Mon)</div>
+                  <span class="ctl-card-type">Outpatient</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Empty-state example (Immunizations, no data) ===== -->
+    <section class="panel sec-auto">
+      <div class="panel-header">
+        <h6 class="panel-title">Immunizations</h6>
+        <div class="header-tools">
+          <span class="date-field"><input type="text" value="03/10/1990"><span class="cal"><svg class="svg-ico"><use href="#i-calendar"/></svg></span></span>
+          <span class="date-field"><input type="text" value="12/02/2026"><span class="cal"><svg class="svg-ico"><use href="#i-calendar"/></svg></span></span>
+          <div class="kebab-wrap">
+            <button class="hbtn kebab-btn" title="More actions"><svg class="svg-ico"><use href="#i-dots"/></svg></button>
+            <div class="kebab-menu"><button class="kebab-item"><svg class="svg-ico"><use href="#i-printer"/></svg> Print</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="filters">
+          <select class="field"><option>Source: all</option></select>
+          <select class="field"><option>Vaccine: all</option></select>
+        </div>
+      </div>
+      <div class="panel-empty">
+        <div class="panel-empty-ico"><svg class="svg-ico"><use href="#i-file"/></svg></div>
+        <div class="panel-empty-title">No data to display</div>
+        <div class="panel-empty-sub">There are no immunization records for this patient in the selected date range.</div>
+      </div>
+      <div class="table-footer">0 total</div>
+    </section>
+
   </div><!-- /main-grid -->
   </div><!-- /content -->
  </div><!-- /layout -->
@@ -3846,6 +4023,36 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       const total = seg.emergency+seg.inpatient+seg.outpatient;
       const parts = order.filter(k=>seg[k]>0);
       let bars = parts.map((k,i)=>{
+        const only = parts.length===1 ? ' only' : '';
+        return `<span class="seg ${k}${only}" style="width:${(seg[k]/axisMax*100).toFixed(2)}%" title="${seg[k]} ${k}"></span>`;
+      }).join('');
+      html += `<div class="crow">
+        <div class="clabel" title="${name} · ${total} total">${name}</div>
+        <div class="cbar-wrap"><div class="cbar"><div class="cbar-inner">${bars}</div></div></div>
+      </div>`;
+    });
+    html += `<div class="chart-axis">${ticks.map(t=>`<span>${t}</span>`).join('')}</div>`;
+    el.innerHTML = html;
+  })();
+
+  /* Service Delivery Locations chart */
+  (function(){
+    const rows = [
+      ["Saban Community Clinic",            {emergency:0, inpatient:0, outpatient:6}],
+      ["Valley Community Healthcare",       {emergency:0, inpatient:0, outpatient:3}],
+      ["LAC + USC Medical Center",          {emergency:1, inpatient:0, outpatient:2}],
+      ["Northeast Valley Health",           {emergency:0, inpatient:0, outpatient:2}],
+      ["St Johns Well Child & Family",      {emergency:0, inpatient:0, outpatient:1}],
+    ];
+    const order = ["emergency","inpatient","outpatient"];
+    const axisMax = 6, ticks = [0,2,4,6];
+    const el = document.getElementById('sdl-chart');
+    if(!el) return;
+    let html = '';
+    rows.forEach(([name,seg])=>{
+      const total = seg.emergency+seg.inpatient+seg.outpatient;
+      const parts = order.filter(k=>seg[k]>0);
+      const bars = parts.map(k=>{
         const only = parts.length===1 ? ' only' : '';
         return `<span class="seg ${k}${only}" style="width:${(seg[k]/axisMax*100).toFixed(2)}%" title="${seg[k]} ${k}"></span>`;
       }).join('');
