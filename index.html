@@ -1298,7 +1298,9 @@
   body.v2.nav-sidebar #cat-overview, body.v2.nav-sidebar .info-cards,
   body.v2.nav-tabs #cat-overview, body.v2.nav-tabs .info-cards{ display:none !important; }
   /* the overview is in the right rail now, so drop its left-nav group in v2 sidebar */
-  body.v2.nav-sidebar .toc-overview, body.nav-synopsis .toc-overview{ display:none !important; }
+  body.v2.nav-sidebar:not(.nav-editing) .toc-overview, body.nav-synopsis:not(.nav-editing) .toc-overview{ display:none !important; }
+  .info-card.wgt-hidden{ display:none !important; }
+  body.nav-editing .info-card.wgt-hidden{ display:flex !important; opacity:.5; }
   @media (max-width:1100px){ .ov-rail{ display:none !important; } }
 
   /* ===== Version 2 (tabs) Patient Overview plate: summary bar that expands into cards ===== */
@@ -2665,7 +2667,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
   <!-- ============ INFO CARDS ============ -->
   <div class="info-cards" id="sec-overview">
     <!-- Demographics -->
-    <div class="info-card" id="ov-demographics">
+    <div class="info-card">
       <div class="ic-head"><span class="ic-title">Demographics and contact</span><button type="button" class="ic-expand" title="Full screen"><svg class="svg-ico"><use href="#i-fullscreen"/></svg></button></div>
       <div class="ic-body">
       <dl class="kv">
@@ -2700,7 +2702,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     </div>
 
     <!-- Encounters insights + affiliations -->
-    <div class="info-card" id="ov-encinsights">
+    <div class="info-card">
       <div class="ic-head"><span class="ic-title">Encounters insights</span><span class="ov-h-badge">last 6 months</span><button type="button" class="ic-expand" title="Full screen"><svg class="svg-ico"><use href="#i-fullscreen"/></svg></button></div>
       <div class="ic-body">
       <div class="ov-stat">
@@ -2720,7 +2722,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     </div>
 
     <!-- Most recent encounters (table) -->
-    <div class="info-card ic-tablecard" id="ov-recent">
+    <div class="info-card ic-tablecard">
       <div class="ic-head"><span class="ic-title">Most recent encounters</span><button type="button" class="ic-expand" title="Full screen"><svg class="svg-ico"><use href="#i-fullscreen"/></svg></button></div>
       <div class="ic-body">
       <div class="ov-table-wrap">
@@ -2738,7 +2740,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     </div>
 
     <!-- Re-admissions (table) -->
-    <div class="info-card ic-tablecard" id="ov-readmit">
+    <div class="info-card ic-tablecard">
       <div class="ic-head"><span class="ic-title">Re-admissions</span><span class="ic-badge">4</span><button type="button" class="ic-expand" title="Full screen"><svg class="svg-ico"><use href="#i-fullscreen"/></svg></button></div>
       <div class="ic-body">
       <div class="ov-table-wrap">
@@ -3557,7 +3559,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     // --- categories (primary) with their card sections (secondary) ---
     const groups = [
       { id:'cat-overview', label:'Overview', heading:false,
-        items:[['sec-demographics','Demographics'],['sec-coverage','Coverage'],['sec-enc6','Last 6 months',{c:43}],['sec-readmissions','Readmissions',{c:4, alert:true}]] },
+        items:[['sec-demographics','Demographics'],['sec-coverage','Encounters insights'],['sec-enc6','Most recent encounters'],['sec-readmissions','Re-admissions']] },
       { id:'cat-clinical', label:'Clinical', heading:true,
         items:[['sec-problems','Problems',{c:241, sub:'1 new'}],['sec-allergies','Allergies',{c:10, alert:true, sub:'Sources disagree'}],['sec-medications','Medications',{c:62}],['sec-labs','Labs',{c:38, sub:'9 new'}],['sec-vitals','Vitals',{c:318}],['sec-immun','Immunizations',{editOnly:true}]] },
       { id:'cat-encdocs', label:'Records', heading:true,
@@ -4973,6 +4975,32 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
         sub.insertBefore(dragEl, after?over.nextSibling:over);
       } });
     toc.addEventListener('drop',e=>{ if(editing && dragEl) e.preventDefault(); });
+  })();
+
+  /* ===== Overview summary cards: reorder/pin/hide via the nav (edit mode) =====
+     These 4 cards live in #sec-overview (a grid), outside the main-grid reorder
+     system, so we extend the __layout* globals to also handle their real ids. */
+  (function overviewLayout(){
+    const OV_IDS=['sec-demographics','sec-coverage','sec-enc6','sec-readmissions'];
+    const get=id=>document.getElementById(id);
+    if(!get(OV_IDS[0])) return;
+    const isOv=id=>OV_IDS.indexOf(id)>=0;
+    const KEY='lanes-overview-layout';
+    let st; try{ st=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ st={}; }
+    st.order=(st.order&&st.order.length?st.order:OV_IDS.slice()); st.hidden=st.hidden||[]; st.pinned=st.pinned||[];
+    const save=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
+    function apply(){
+      let ord=st.order.filter(isOv); OV_IDS.forEach(id=>{ if(ord.indexOf(id)<0) ord.push(id); });
+      const pinned=ord.filter(id=>st.pinned.indexOf(id)>=0), rest=ord.filter(id=>st.pinned.indexOf(id)<0);
+      [...pinned,...rest].forEach((id,i)=>{ const c=get(id); if(c) c.style.order=String((i+1)*10); });
+      OV_IDS.forEach(id=>{ const c=get(id); if(c) c.classList.toggle('wgt-hidden', st.hidden.indexOf(id)>=0); });
+    }
+    const _state=window.__layoutStateOf,_pin=window.__layoutTogglePin,_hide=window.__layoutToggleHide,_reorder=window.__layoutReorder;
+    window.__layoutStateOf=function(id){ if(isOv(id)) return {pinned:st.pinned.indexOf(id)>=0,hidden:st.hidden.indexOf(id)>=0}; return _state?_state(id):null; };
+    window.__layoutTogglePin=function(id){ if(isOv(id)){ const i=st.pinned.indexOf(id); if(i<0)st.pinned.push(id); else st.pinned.splice(i,1); apply(); save(); return st.pinned.indexOf(id)>=0; } return _pin?_pin(id):null; };
+    window.__layoutToggleHide=function(id){ if(isOv(id)){ const i=st.hidden.indexOf(id); if(i<0)st.hidden.push(id); else st.hidden.splice(i,1); apply(); save(); return st.hidden.indexOf(id)>=0; } return _hide?_hide(id):null; };
+    window.__layoutReorder=function(ids){ if(ids&&ids.length){ const o=ids.filter(isOv); if(o.length){ st.order=o.concat(OV_IDS.filter(id=>o.indexOf(id)<0)); apply(); save(); } } if(_reorder) _reorder((ids||[]).filter(id=>!isOv(id))); };
+    apply();
   })();
 
   /* ===== What's-new chips → jump to the relevant card ===== */
