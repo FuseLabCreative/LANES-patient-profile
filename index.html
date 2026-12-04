@@ -3895,8 +3895,8 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     gearMenu.innerHTML =
       '<div class="gm-userhead"><div class="n">Jane Doe</div><div class="r">Care coordinator</div><div class="dt" id="gm-datetime"></div></div>'+
       '<div class="gm-title">Layouts</div>'+
-      '<button class="gm-item active" data-mode="sidebar"><span class="gm-txt"><span class="gm-name">Version 1</span><span class="gm-desc">Left sidebar with the section list</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
-      '<button class="gm-item" data-mode="synopsis"><span class="gm-txt"><span class="gm-name">Version 2</span><span class="gm-desc">Patient Synopsis with insights &amp; lookback</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
+      '<button class="gm-item active" data-mode="synopsis"><span class="gm-txt"><span class="gm-name">Version 1</span><span class="gm-desc">Patient Synopsis with insights &amp; lookback</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
+      '<button class="gm-item" data-mode="sidebar"><span class="gm-txt"><span class="gm-name">Version 2</span><span class="gm-desc">Left sidebar with the section list</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
       '<button type="button" class="gm-arch-toggle" id="gm-arch-toggle" aria-expanded="false"><span>Archive</span><svg class="svg-ico gm-arch-chev"><use href="#i-chevron"/></svg></button>'+
       '<div class="gm-arch" id="gm-arch" hidden>'+
       '<button class="gm-item" data-mode="tabs"><span class="gm-txt"><span class="gm-name">Grouped tabs</span><span class="gm-desc">Category tabs across the top</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
@@ -3989,7 +3989,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     setInterval(()=>{ const el=document.getElementById('user-datetime'); if(gmDt && el) gmDt.textContent = el.textContent; }, 1000);
 
     setVersion('v2');
-    setMode('sidebar'); // default layout: Version 1 (left sidebar)
+    setMode('synopsis'); // default layout: Version 1 (Patient Synopsis)
   })();
 
   /* ===== Version 2 interactive bits: header filters, combined date-range, overview rail ===== */
