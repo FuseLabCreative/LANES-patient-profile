@@ -898,26 +898,37 @@
   .ctl-card-type{ display:inline-block; margin-top:.35rem; font-size:.68rem; font-weight:600; letter-spacing:.02em;
     text-transform:uppercase; color:var(--primary); background:rgba(44,123,229,.1); border-radius:999px; padding:.08rem .5rem; }
 
-  /* ===== Clinical Timeline — month phases (Gantt/journey style) ===== */
-  .cml{ position:relative; min-width:900px; padding:.25rem 0 .25rem; }
-  .cml-lines{ position:absolute; inset:0 0 0 0; display:grid; pointer-events:none; z-index:0; }
-  .cml-lines > span{ border-left:1px dashed var(--gray-300); }
-  .cml-bars{ position:relative; z-index:1; }
-  .cml-bar{ position:absolute; height:34px; display:inline-flex; align-items:center; padding:0 1.1rem;
-    border-radius:999px; background:var(--primary); color:#fff; font-size:.85rem; font-weight:600; white-space:nowrap; }
-  .cml-bar .cml-bar-n{ margin-left:.5rem; font-weight:500; opacity:.8; font-size:.78rem; }
-  .cml-axis{ position:relative; z-index:1; display:grid; margin-bottom:.6rem; padding-bottom:.55rem; border-bottom:1px solid var(--gray-200); }
-  .cml-axis > span{ font-size:.78rem; font-weight:600; color:var(--gray-500); padding-left:.9rem; }
-  .cml-cols{ position:relative; z-index:1; display:grid; margin-top:.9rem; align-items:start; }
-  .cml-col{ padding-left:.9rem; padding-right:1.1rem; min-width:0; }
-  .cml-ev{ margin-bottom:.8rem; }
-  .cml-ev-top{ display:flex; align-items:center; gap:.4rem; }
-  .cml-dotmark{ width:7px; height:7px; border-radius:50%; background:var(--primary); flex:none; }
-  .cml-ev-title{ font-size:.82rem; font-weight:600; color:var(--gray-900); line-height:1.25; }
-  .cml-ev-row{ font-size:.75rem; color:var(--gray-600); line-height:1.45; padding-left:.95rem; }
-  .cml-ev-type{ display:inline-block; margin-top:.25rem; margin-left:.95rem; font-size:.66rem; font-weight:600; letter-spacing:.02em;
+  /* ===== Clinical Timeline — period scrubber (Development-Path style) ===== */
+  .ctl3{ position:relative; padding:.25rem 0 .25rem; }
+  .ctl3-nav{ position:absolute; top:0; right:0; display:flex; gap:.5rem; z-index:2; }
+  .ctl3-navbtn{ width:34px; height:34px; border-radius:50%; border:1px solid var(--gray-300); background:#fff; color:var(--gray-600);
+    display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:background .12s,border-color .12s; }
+  .ctl3-navbtn:hover:not(:disabled){ background:var(--gray-100); }
+  .ctl3-navbtn.on{ background:var(--primary); border-color:var(--primary); color:#fff; }
+  .ctl3-navbtn:disabled{ opacity:.4; cursor:default; }
+  .ctl3-navbtn .svg-ico{ width:15px; height:15px; }
+  .ctl3-periods{ display:grid; gap:0; padding-right:88px; }
+  .ctl3-period{ cursor:pointer; padding-right:1rem; -webkit-user-select:none; user-select:none; }
+  .ctl3-period-big{ font-size:2rem; font-weight:700; color:var(--gray-300); line-height:1.15; transition:color .15s; white-space:nowrap; }
+  .ctl3-period-sub{ font-size:.82rem; color:var(--gray-400); margin-top:.1rem; transition:color .15s; }
+  .ctl3-period:hover .ctl3-period-big{ color:var(--gray-500); }
+  .ctl3-period.active .ctl3-period-big{ color:var(--gray-900); }
+  .ctl3-period.active .ctl3-period-sub{ color:var(--primary); font-weight:600; }
+  .ctl3-ruler{ position:relative; height:26px; margin-top:.85rem; }
+  .ctl3-ruler::before{ content:''; position:absolute; left:0; right:0; top:0; border-top:1px solid var(--gray-200); }
+  .ctl3-ticks{ position:absolute; left:0; right:0; top:0; display:flex; justify-content:space-between; }
+  .ctl3-ticks i{ width:1px; height:8px; background:var(--gray-300); }
+  .ctl3-mark{ position:absolute; top:-1px; width:2px; height:16px; background:var(--primary); border-radius:2px; transition:left .18s ease; }
+  .ctl3-body{ margin-top:1.1rem; border-left:2px solid var(--primary); padding-left:1rem; min-height:40px; transition:margin-left .18s ease; }
+  .ctl3-body-head{ font-size:.82rem; font-weight:600; color:var(--gray-500); margin-bottom:.7rem; }
+  .ctl3-ev{ margin-bottom:.85rem; }
+  .ctl3-ev:last-child{ margin-bottom:0; }
+  .ctl3-ev-title{ font-size:.86rem; font-weight:600; color:var(--gray-900); }
+  .ctl3-ev-row{ font-size:.78rem; color:var(--gray-600); line-height:1.5; }
+  .ctl3-ev-row b{ font-weight:500; color:var(--gray-700); }
+  .ctl3-ev-type{ display:inline-block; margin-top:.3rem; font-size:.66rem; font-weight:600; letter-spacing:.02em;
     text-transform:uppercase; color:var(--primary); background:rgba(44,123,229,.1); border-radius:999px; padding:.08rem .5rem; }
-  .cml-col-empty{ font-size:.76rem; color:var(--gray-400); padding-top:.1rem; }
+  .ctl3-empty{ font-size:.82rem; color:var(--gray-400); }
 
   /* ===== Empty state ===== */
   .panel-empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
@@ -2714,7 +2725,12 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
           <a class="kv-link" href="#" data-hx="source">All identifiers</a>
         </dd>
         <dt>Policy ID</dt><dd>HN-9087-442 · <span class="kv-sub">Health Net</span></dd>
-        <dt>Languages</dt><dd>Spanish, English · <a href="#">Patient languages</a></dd>
+        <dt>Languages</dt><dd>
+          <div class="kv-multi">
+            <div class="kv-line"><span class="kv-val">Spanish</span><span class="kv-tag primary">Preferred</span></div>
+            <div class="kv-line"><span class="kv-val">English</span><span class="kv-tag">Spoken</span></div>
+          </div>
+        </dd>
         <dt>Contacts</dt><dd><a href="#" data-hx="contacts">Related persons and emergency contacts</a></dd>
         <dt>Race, ethnicity</dt><dd>Hispanic or Latino</dd>
         <dt>Marital status</dt><dd>Single</dd>
@@ -3282,7 +3298,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
         </div>
       </div>
       <div class="ctl-scroll">
-        <div class="cml" id="cml"></div>
+        <div class="ctl3" id="ctl3"></div>
       </div>
     </section>
 
@@ -3454,9 +3470,9 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     });
   })();
 
-  /* ===== Clinical Timeline (month phases) render ===== */
+  /* ===== Clinical Timeline — period scrubber render ===== */
   (function(){
-    const el=document.getElementById('cml'); if(!el) return;
+    const el=document.getElementById('ctl3'); if(!el) return;
     const months=[
       {label:'July', year:'2026', items:[
         {clinic:'Saban Community Clinic', type:'Outpatient', admit:'07/09/2026 08:12 AM (Thu)', discharge:'07/09/2026 08:39 AM (Thu)'}]},
@@ -3470,42 +3486,57 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
         {clinic:'Saban Community Clinic', type:'Outpatient', admit:'11/09/2026 12:49 PM (Mon)', discharge:'11/09/2026 01:29 PM (Mon)'},
         {clinic:'Saban Community Clinic', type:'Outpatient', admit:'11/30/2026 09:58 AM (Mon)', discharge:'11/30/2026 10:07 AM (Mon)'}]},
     ];
-    const n=months.length, colPct=100/n, barPitch=44;
-    // dashed gridlines (one column per month)
-    const lines=document.createElement('div'); lines.className='cml-lines'; lines.style.gridTemplateColumns='repeat('+n+',1fr)';
-    lines.innerHTML='<span></span>'.repeat(n);
-    // staggered month bars
-    const bars=document.createElement('div'); bars.className='cml-bars';
-    let row=0;
+    const n=months.length;
+    const visitTxt=m=> m.items.length? (m.items.length+' visit'+(m.items.length>1?'s':'')) : 'No visits';
+    // default selection = most recent month that has visits
+    let sel = months.reduce((acc,m,i)=> m.items.length? i:acc, 0);
+
+    // nav arrows
+    const nav=document.createElement('div'); nav.className='ctl3-nav';
+    const prev=document.createElement('button'); prev.className='ctl3-navbtn'; prev.title='Previous'; prev.innerHTML='<svg class="svg-ico"><use href="#i-cl"/></svg>';
+    const next=document.createElement('button'); next.className='ctl3-navbtn on'; next.title='Next'; next.innerHTML='<svg class="svg-ico"><use href="#i-cr"/></svg>';
+    nav.appendChild(prev); nav.appendChild(next);
+    // periods
+    const periods=document.createElement('div'); periods.className='ctl3-periods'; periods.style.gridTemplateColumns='repeat('+n+',1fr)';
     months.forEach((m,i)=>{
-      if(!m.items.length) return;            // empty month: no bar
-      const bar=document.createElement('div'); bar.className='cml-bar';
-      bar.style.left='calc('+(i*colPct)+'% + 14px)';
-      bar.style.top=(row*barPitch)+'px';
-      bar.style.maxWidth='calc('+(colPct*1.9)+'% - 6px)';
-      bar.innerHTML=m.label+' '+m.year+(m.items.length>1?'<span class="cml-bar-n">'+m.items.length+' visits</span>':'');
-      bars.appendChild(bar); row++;
+      const pd=document.createElement('div'); pd.className='ctl3-period'; pd.dataset.i=i;
+      pd.innerHTML='<div class="ctl3-period-big">'+m.label+'</div><div class="ctl3-period-sub">'+m.year+' · '+visitTxt(m)+'</div>';
+      periods.appendChild(pd);
     });
-    bars.style.height=(row*barPitch+6)+'px';
-    // axis labels (month start)
-    const monNum={January:'01',February:'02',March:'03',April:'04',May:'05',June:'06',July:'07',August:'08',September:'09',October:'10',November:'11',December:'12'};
-    const axis=document.createElement('div'); axis.className='cml-axis'; axis.style.gridTemplateColumns='repeat('+n+',1fr)';
-    axis.innerHTML=months.map(m=>'<span>'+m.year+'-'+monNum[m.label]+'</span>').join('');
-    // detail columns
-    const cols=document.createElement('div'); cols.className='cml-cols'; cols.style.gridTemplateColumns='repeat('+n+',1fr)';
-    months.forEach(m=>{
-      const col=document.createElement('div'); col.className='cml-col';
-      if(!m.items.length){ col.innerHTML='<div class="cml-col-empty">No visits</div>'; cols.appendChild(col); return; }
-      col.innerHTML=m.items.map(it=>
-        '<div class="cml-ev">'+
-          '<div class="cml-ev-top"><span class="cml-dotmark"></span><span class="cml-ev-title">'+it.clinic+'</span></div>'+
-          '<div class="cml-ev-row"><b>Admit:</b> '+it.admit+'</div>'+
-          (it.discharge?'<div class="cml-ev-row"><b>Discharge:</b> '+it.discharge+'</div>':'')+
-          '<span class="cml-ev-type">'+it.type+'</span>'+
-        '</div>').join('');
-      cols.appendChild(col);
-    });
-    el.appendChild(lines); el.appendChild(axis); el.appendChild(bars); el.appendChild(cols);
+    // ruler + ticks + marker
+    const ruler=document.createElement('div'); ruler.className='ctl3-ruler';
+    const ticks=document.createElement('div'); ticks.className='ctl3-ticks';
+    const TICKS=n*8; ticks.innerHTML='<i></i>'.repeat(TICKS);
+    const mark=document.createElement('div'); mark.className='ctl3-mark';
+    ruler.appendChild(ticks); ruler.appendChild(mark);
+    // body
+    const body=document.createElement('div'); body.className='ctl3-body';
+    el.appendChild(nav); el.appendChild(periods); el.appendChild(ruler); el.appendChild(body);
+
+    function render(){
+      periods.querySelectorAll('.ctl3-period').forEach(pd=>pd.classList.toggle('active', +pd.dataset.i===sel));
+      // marker centered under selected column
+      mark.style.left='calc('+((sel+0.5)/n*100)+'% - 1px)';
+      // body sits under the selected column (clamped so it doesn't overflow)
+      const colPct=100/n; const leftPct=Math.min(sel*colPct, 100 - colPct*2.4);
+      body.style.marginLeft='max(0%, '+leftPct+'%)';
+      body.style.maxWidth='calc('+(colPct*2.4)+'% )';
+      const m=months[sel];
+      if(!m.items.length){ body.innerHTML='<div class="ctl3-body-head">'+m.label+' '+m.year+'</div><div class="ctl3-empty">No visits recorded this month.</div>'; }
+      else {
+        body.innerHTML='<div class="ctl3-body-head">'+m.label+' '+m.year+' · '+visitTxt(m)+'</div>'+
+          m.items.map(it=>'<div class="ctl3-ev"><div class="ctl3-ev-title">'+it.clinic+'</div>'+
+            '<div class="ctl3-ev-row"><b>Admit:</b> '+it.admit+'</div>'+
+            (it.discharge?'<div class="ctl3-ev-row"><b>Discharge:</b> '+it.discharge+'</div>':'')+
+            '<span class="ctl3-ev-type">'+it.type+'</span></div>').join('');
+      }
+      prev.disabled = sel<=0; prev.classList.toggle('on', sel>0);
+      next.disabled = sel>=n-1; next.classList.toggle('on', sel<n-1);
+    }
+    periods.addEventListener('click', e=>{ const pd=e.target.closest('.ctl3-period'); if(!pd) return; sel=+pd.dataset.i; render(); });
+    prev.addEventListener('click', ()=>{ if(sel>0){ sel--; render(); } });
+    next.addEventListener('click', ()=>{ if(sel<n-1){ sel++; render(); } });
+    render();
   })();
 
   /* ===== Patient-header MRN badge -> dropdown of all MRNs ===== */
