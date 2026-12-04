@@ -428,7 +428,8 @@
   .toc-item.active .ti-count{ background:#dbeafe; color:var(--primary); }
   .toc-cat{ padding:.3rem .65rem .3rem 0; font-size:0.875rem; text-transform:none; letter-spacing:normal; color:var(--gray-600); font-weight:600; margin-top:.9rem; }
   .toc-cat:first-child{ margin-top:0; }
-  .toc-sub{ display:flex; flex-direction:column; margin-left:.9rem; border-left:1px solid var(--gray-300); padding-left:.2rem; }
+  .toc-sub{ display:flex; flex-direction:column; margin-left:0; border-left:1px solid var(--gray-300); padding-left:.2rem; }
+  .toc-sub + .toc-sub{ margin-top:.25rem; }
   .toc-sub .toc-item{ position:relative; }
   .toc-sub .toc-item.active::before{ content:''; position:absolute; left:calc(-.2rem - 1px); top:.38rem; bottom:.38rem; width:2px; background:var(--primary); }
   /* Edit-layout switch at the bottom of the sidebar */
@@ -480,7 +481,7 @@
 
   /* ===== Panels ===== */
   .panel{ background:#fff; border-radius:var(--radius); box-shadow:var(--card-shadow); overflow:hidden; min-width:0;
-    display:flex; flex-direction:column; }
+    display:flex; flex-direction:column; color:var(--gray-900); }   /* widget body text black by default; explicit grays stay grey */
   /* standardized card height — every section card is the same size; data scrolls inside */
   .main-grid > section{ height:auto; }   /* hug content — no empty space below short tables */
   .panel > .table-scroll, .panel > .table-scroll-sm, .panel > .labs-split{ flex:1 1 auto; min-height:0; }
@@ -739,6 +740,10 @@
   .act-link{ font-size:0.875rem; margin-right:.6rem; }
   .table-note{ padding:.6rem 1rem; font-size:0.875rem; color:var(--gray-500); background:var(--gray-100); border-top:1px solid var(--gray-200); }
   .table-note .tn-inner{ display:block; max-width:600px; }   /* full-width grey background, text capped at 600px */
+  .table-note .tn-inner.tn-wide{ max-width:none; }   /* let the sentence stretch the full width */
+  .tn-cta{ font-weight:600; color:var(--primary); text-decoration:none; white-space:nowrap; }
+  .tn-cta:hover{ text-decoration:underline; }
+  .tn-cta .svg-ico{ width:13px; height:13px; vertical-align:-2px; margin-left:.12rem; }
   .table-footer{ padding:.65rem 1rem; color:var(--gray-600); font-size:0.875rem; background:var(--gray-100); }
 
   .doc-icon{ font-size:1.05rem; display:inline-flex; }
@@ -2832,7 +2837,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
           </tbody>
         </table>
       </div>
-      <div class="table-note"><span class="tn-inner">Format key — CDA: structured summary from the source. Aggregated: compiled by LANES. PDF: original file from the source. Records from 1 facility are not shown because the patient opted out. <a href="#">See consent</a></span></div>
+      <div class="table-note"><span class="tn-inner tn-wide">Format key — CDA: structured summary from the source. Aggregated: compiled by LANES. PDF: original file from the source. Records from 1 facility are not shown because the patient opted out. <a href="#" class="tn-cta">See consent<svg class="svg-ico"><use href="#i-external"/></svg></a></span></div>
       <div class="lanes-pagination">
         <span>1 to 10 of 174</span>
         <div class="pg-controls"><button class="pg-btn icon"><svg class="svg-ico"><use href="#i-cl"/></svg></button><span style="padding:0 .4rem;">Page 1 of 18</span><button class="pg-btn icon"><svg class="svg-ico"><use href="#i-cr"/></svg></button></div>
@@ -3688,14 +3693,19 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       h+='</div>';
       if(meta.sub && !isNew) h+='<div class="ti-sub">'+meta.sub+'</div>';
       d.innerHTML=h; return d; };
-    groups.forEach(g=>{
-      const cat=document.createElement('div'); cat.className='toc-cat'; cat.textContent=g.label; cat.dataset.target=g.id; cat.style.cursor='pointer';
-      const sub=document.createElement('div'); sub.className='toc-sub';
-      g.items.forEach(([id,l,meta])=>sub.appendChild(mkItem(id,l,meta)));
-      if(g.id==='cat-overview'){ cat.classList.add('toc-overview'); sub.classList.add('toc-overview'); }
-      toc.appendChild(cat);
-      toc.appendChild(sub);
+    // Overview summary cards: their own group, shown only in edit mode (no category label)
+    const ovG = groups.find(g=>g.id==='cat-overview');
+    if(ovG){
+      const ovSub=document.createElement('div'); ovSub.className='toc-sub toc-overview';
+      ovG.items.forEach(([id,l,meta])=>ovSub.appendChild(mkItem(id,l,meta)));
+      toc.appendChild(ovSub);
+    }
+    // Everything else: one flat, uncategorised list — freely reorderable, no categories to manage
+    const flatSub=document.createElement('div'); flatSub.className='toc-sub';
+    groups.filter(g=>g.id!=='cat-overview').forEach(g=>{
+      g.items.forEach(([id,l,meta])=>flatSub.appendChild(mkItem(id,l,meta)));
     });
+    toc.appendChild(flatSub);
 
     // --- nav click + scroll-spy ---
     const spyTargets = groups.flatMap(g=>g.items.map(it=>it[0])).map(id=>document.getElementById(id)).filter(Boolean);
