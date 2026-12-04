@@ -761,6 +761,7 @@
     background:#fff; color:var(--gray-700); border-radius:.3rem; font-size:0.875rem; cursor:pointer; padding:0 .35rem; }
   .pg-btn:hover{ background:var(--gray-200); }
   .pg-btn.active{ background:var(--primary); border-color:var(--primary); color:#fff; }
+  .pg-btn:disabled{ opacity:.4; cursor:default; background:#fff; }
   /* pager chevrons: ghost style, sized to match the header toolbar buttons (.hbtn, 34px) */
   .pg-btn.icon{ width:34px; height:34px; min-width:34px; padding:0; border:none; background:none; color:var(--gray-600); border-radius:.375rem; }
   .pg-btn.icon:hover{ background:var(--gray-100); color:var(--gray-900); }
@@ -3461,6 +3462,34 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       e.preventDefault(); e.stopPropagation();
       document.querySelectorAll('.kebab-menu').forEach(x=>x.classList.remove('open'));
       printTarget(b.closest('section.panel') || b.closest('.info-card'));
+    });
+  })();
+
+  /* ===== Table pagination: show 5 rows per page, rest via footer controls ===== */
+  (function(){
+    const PER=5;
+    document.querySelectorAll('.lanes-pagination').forEach(function(pager){
+      const scope = pager.closest('.subpanel') || pager.closest('section.panel'); if(!scope) return;
+      const table = scope.querySelector('table.lanes-table'); if(!table || !table.tBodies[0]) return;
+      const rows = [...table.tBodies[0].rows].filter(r=>!r.classList.contains('sa-fill-row'));
+      if(!rows.length) return;
+      const pages = Math.max(1, Math.ceil(rows.length/PER));
+      let page = 0;
+      const info = pager.querySelector(':scope > span');
+      const pageSpan = pager.querySelector('.pg-controls > span');
+      const btns = pager.querySelectorAll('.pg-btn');
+      const prev = btns[0], next = btns[1];
+      function render(){
+        rows.forEach((r,i)=>{ r.style.display = (i>=page*PER && i<(page+1)*PER) ? '' : 'none'; });
+        const a = page*PER+1, b = Math.min((page+1)*PER, rows.length);
+        if(info) info.textContent = a+' to '+b+' of '+rows.length;
+        if(pageSpan) pageSpan.textContent = 'Page '+(page+1)+' of '+pages;
+        if(prev) prev.disabled = page===0;
+        if(next) next.disabled = page>=pages-1;
+      }
+      if(prev) prev.addEventListener('click', e=>{ e.preventDefault(); if(page>0){ page--; render(); } });
+      if(next) next.addEventListener('click', e=>{ e.preventDefault(); if(page<pages-1){ page++; render(); } });
+      render();
     });
   })();
 
