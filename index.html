@@ -813,6 +813,22 @@
   .mrn-line{ display:flex; flex-direction:column; gap:.05rem; }
   .mrn-id{ font-weight:600; color:var(--gray-900); font-variant-numeric:tabular-nums; }
   .mrn-org{ font-size:.78rem; color:var(--gray-600); line-height:1.3; }
+  /* MRN counter badge + dropdown in the patient header */
+  .mrn-hpop{ position:relative; display:inline-flex; align-items:center; gap:.35rem; }
+  .mrn-count{ border:none; cursor:pointer; font-family:inherit; font-size:.72rem; font-weight:600; line-height:1;
+    color:var(--primary); background:rgba(44,123,229,.12); border-radius:999px; padding:.14rem .42rem; transition:background .12s; }
+  .mrn-count:hover{ background:rgba(44,123,229,.22); }
+  .mrn-menu{ position:absolute; top:calc(100% + 8px); left:0; z-index:2200; min-width:300px;
+    background:#fff; border:1px solid var(--gray-300); border-radius:.6rem; box-shadow:var(--card-shadow); padding:.5rem; }
+  .mrn-menu[hidden]{ display:none; }
+  .mrn-menu-head{ display:flex; justify-content:space-between; gap:1rem; align-items:baseline;
+    font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--gray-500); padding:.25rem .5rem .5rem; }
+  .mrn-menu-sub{ font-weight:500; text-transform:none; letter-spacing:normal; color:var(--gray-400); }
+  .mrn-menu-list{ display:flex; flex-direction:column; }
+  .mrn-menu-row{ display:flex; flex-direction:column; gap:.05rem; padding:.42rem .5rem; border-radius:.4rem; }
+  .mrn-menu-row:hover{ background:var(--gray-100); }
+  .mrn-menu-row .mrn-id{ font-size:.84rem; }
+  .mrn-menu-row .mrn-org{ font-size:.74rem; }
 
   .stat-trio{ display:flex; gap:1.4rem; margin-bottom:.85rem; }
   .stat{ flex:1; text-align:left; background:none; padding:0; }
@@ -1470,9 +1486,17 @@
   .ic-expand{ margin-left:auto; width:30px; height:30px; border:none; background:none; color:var(--gray-500); border-radius:.375rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex:none; }
   .ic-expand .svg-ico{ width:15px; height:15px; }
   .ic-expand:hover{ background:var(--gray-100); color:var(--gray-800); }
-  .ic-export{ width:30px; height:30px; border:none; background:none; color:var(--gray-500); border-radius:.375rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex:none; }
-  .ic-export .svg-ico{ width:15px; height:15px; }
-  .ic-export:hover{ background:var(--gray-100); color:var(--gray-800); }
+  .ic-print{ width:30px; height:30px; border:none; background:none; color:var(--gray-500); border-radius:.375rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .ic-print .svg-ico{ width:15px; height:15px; }
+  .ic-print:hover{ background:var(--gray-100); color:var(--gray-800); }
+  /* Print one card only */
+  @media print{
+    body.printing-card *{ visibility:hidden !important; }
+    body.printing-card .print-target, body.printing-card .print-target *{ visibility:visible !important; }
+    body.printing-card .print-target{ position:absolute !important; left:0 !important; top:0 !important; width:100% !important; height:auto !important; max-height:none !important; overflow:visible !important; box-shadow:none !important; }
+    body.printing-card .print-target .ic-body, body.printing-card .print-target .panel-body, body.printing-card .print-target .table-scroll, body.printing-card .print-target .sa-scroll-inner{ height:auto !important; max-height:none !important; overflow:visible !important; }
+    body.printing-card .print-target .ic-print, body.printing-card .print-target .ic-expand, body.printing-card .print-target .header-tools, body.printing-card .print-target .kebab-wrap{ display:none !important; }
+  }
   body.ov-modal-open{ overflow:hidden; }
   .ov-modal{ position:fixed; inset:0; z-index:3000; display:flex; align-items:center; justify-content:center; padding:2rem; }
   .ov-modal-backdrop{ position:absolute; inset:0; background:rgba(18,38,63,.45); }
@@ -2453,7 +2477,17 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       <span class="hdr-nameline">
         <span class="ph-name">Maria Sanchez</span>
       </span>
-      <span class="ph-meta">DOB 01/01/2001 · 23 yrs · Female · MRN 00482915</span>
+      <span class="ph-meta">DOB 01/01/2001 · 23 yrs · Female · <span class="mrn-hpop"><span class="mrn-hpop-lbl">MRN 00482915</span><button type="button" class="mrn-count" id="mrn-count" aria-haspopup="true" aria-expanded="false" title="All MRNs">+3</button>
+        <div class="mrn-menu" id="mrn-menu" hidden>
+          <div class="mrn-menu-head">MRNs <span class="mrn-menu-sub">4 across institutions</span></div>
+          <div class="mrn-menu-list">
+            <div class="mrn-menu-row"><span class="mrn-id">00482915</span><span class="mrn-org">Ronald Reagan UCLA Medical Center</span></div>
+            <div class="mrn-menu-row"><span class="mrn-id">A1123398</span><span class="mrn-org">LAC + USC Medical Center</span></div>
+            <div class="mrn-menu-row"><span class="mrn-id">SCC-55012</span><span class="mrn-org">Saban Community Clinic</span></div>
+            <div class="mrn-menu-row"><span class="mrn-id">0049821</span><span class="mrn-org">Cedars-Sinai Medical Center</span></div>
+          </div>
+        </div>
+      </span></span>
     </div>
     <!-- Patient tags hidden for now — remove display:none to restore -->
     <div class="ph-tags" style="display:none;">
@@ -2629,7 +2663,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
   <!-- ============ INFO CARDS ============ -->
   <div class="info-cards" id="sec-overview">
     <!-- Demographics -->
-    <div class="info-card">
+    <div class="info-card" id="ov-demographics">
       <div class="ic-head"><span class="ic-title">Demographics and contact</span><button type="button" class="ic-expand" title="Full screen"><svg class="svg-ico"><use href="#i-fullscreen"/></svg></button></div>
       <div class="ic-body">
       <dl class="kv">
@@ -2664,7 +2698,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     </div>
 
     <!-- Encounters insights + affiliations -->
-    <div class="info-card">
+    <div class="info-card" id="ov-encinsights">
       <div class="ic-head"><span class="ic-title">Encounters insights</span><span class="ov-h-badge">last 6 months</span><button type="button" class="ic-expand" title="Full screen"><svg class="svg-ico"><use href="#i-fullscreen"/></svg></button></div>
       <div class="ic-body">
       <div class="ov-stat">
@@ -2684,7 +2718,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     </div>
 
     <!-- Most recent encounters (table) -->
-    <div class="info-card ic-tablecard">
+    <div class="info-card ic-tablecard" id="ov-recent">
       <div class="ic-head"><span class="ic-title">Most recent encounters</span><button type="button" class="ic-expand" title="Full screen"><svg class="svg-ico"><use href="#i-fullscreen"/></svg></button></div>
       <div class="ic-body">
       <div class="ov-table-wrap">
@@ -2702,7 +2736,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     </div>
 
     <!-- Re-admissions (table) -->
-    <div class="info-card ic-tablecard">
+    <div class="info-card ic-tablecard" id="ov-readmit">
       <div class="ic-head"><span class="ic-title">Re-admissions</span><span class="ic-badge">4</span><button type="button" class="ic-expand" title="Full screen"><svg class="svg-ico"><use href="#i-fullscreen"/></svg></button></div>
       <div class="ic-body">
       <div class="ov-table-wrap">
@@ -3383,136 +3417,57 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     if(!e.target.closest('.kebab-menu')) menus.forEach(x=>x.classList.remove('open'));
   });
 
-  /* ===== Export: every card section gets a working Export (CSV) action ===== */
+  /* ===== Print: every card section + overview card can be printed ===== */
   (function(){
-    function cleanTitle(panel){
-      const t=panel.querySelector('.panel-title'); if(!t) return 'section';
-      let s=''; t.childNodes.forEach(n=>{ if(n.nodeType===3) s+=n.textContent; });
-      s=(s||t.textContent||'section').trim().replace(/\s+/g,' ');
-      return s||'section';
+    function printTarget(el){ if(!el) return;
+      el.classList.add('print-target'); document.body.classList.add('printing-card');
+      const cleanup=()=>{ el.classList.remove('print-target'); document.body.classList.remove('printing-card'); window.removeEventListener('afterprint',cleanup); };
+      window.addEventListener('afterprint',cleanup);
+      try{ window.print(); }catch(e){}
+      setTimeout(cleanup, 2000);
     }
-    function csvCell(v){ v=(v==null?'':String(v)).replace(/\s+/g,' ').trim(); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
-    function download(name, rows){
-      const csv=rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
-      const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
-      const url=URL.createObjectURL(blob); const a=document.createElement('a');
-      a.href=url; a.download=name.replace(/[^\w.-]+/g,'_').replace(/^_+|_+$/g,'')+'.csv';
-      document.body.appendChild(a); a.click();
-      setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 120);
-    }
-    function rowsFromTable(tbl){
-      const rows=[]; const cell=td=>td.textContent;
-      tbl.querySelectorAll('thead tr').forEach(tr=>rows.push([...tr.children].map(cell)));
-      tbl.querySelectorAll('tbody tr').forEach(tr=>{ if(!tr.classList.contains('sa-fill-row')) rows.push([...tr.children].map(cell)); });
-      return rows;
-    }
-    function rowsFromChart(grid){
-      const rows=[['Location','Encounters']];
-      grid.querySelectorAll('.crow').forEach(r=>{
-        const label=r.querySelector('.clabel'); const title=label?(label.getAttribute('title')||''):'';
-        const m=/·\s*(\d+)\s*total/.exec(title);
-        rows.push([label?label.textContent.trim():'', m?m[1]:'']);
-      });
-      return rows;
-    }
-    function rowsFromTimeline(ctl){
-      const rows=[['Location','Admit','Discharge','Type']];
-      ctl.querySelectorAll('.ctl-card').forEach(c=>{
-        const title=(c.querySelector('.ctl-card-title')||{textContent:''}).textContent;
-        let admit='',disc='';
-        c.querySelectorAll('.ctl-card-row').forEach(r=>{ const t=r.textContent; if(/Admit/i.test(t)) admit=t.replace(/.*Admit:\s*/i,''); if(/Discharge/i.test(t)) disc=t.replace(/.*Discharge:\s*/i,''); });
-        const type=(c.querySelector('.ctl-card-type')||{textContent:''}).textContent;
-        rows.push([title,admit,disc,type]);
-      });
-      return rows;
-    }
-    function exportPanel(panel){
-      const name=cleanTitle(panel);
-      const tbl=panel.querySelector('.subpanel.active table.lanes-table, .subpanel.active table.result-table')
-             || panel.querySelector('table.lanes-table, table.result-table');
-      const ctl=panel.querySelector('.ctl');
-      const grid=panel.querySelector('.chart-grid');
-      let rows=null;
-      if(tbl) rows=rowsFromTable(tbl);
-      else if(ctl) rows=rowsFromTimeline(ctl);
-      else if(grid) rows=rowsFromChart(grid);
-      if(!rows || rows.length===0) rows=[['No data to display']];
-      download(name, rows);
-      return name;
-    }
-    // --- overview info-card extraction ---
-    function icTitle(card){ const t=card.querySelector('.ic-title'); return t?t.textContent.trim().replace(/\s+/g,' '):'overview'; }
-    function ddValue(dd){
-      const multi=dd.querySelector('.kv-multi, .kv-mrn');
-      if(multi){ return [...multi.children].map(line=>{
-        const val=line.querySelector('.kv-val, .mrn-id'); const tag=line.querySelector('.kv-tag, .mrn-org');
-        return (val?val.textContent.trim():line.textContent.trim())+(tag?' ('+tag.textContent.trim()+')':'');
-      }).join('; '); }
-      let v=''; dd.childNodes.forEach(n=>{ if(n.nodeType===3) v+=n.textContent; }); v=v.replace(/[·,\s]+$/,'').trim(); return v||dd.textContent.replace(/\s+/g,' ').trim();
-    }
-    function exportInfoCard(card){
-      const name=icTitle(card); let rows=null;
-      const tbl=card.querySelector('table');
-      const dl=card.querySelector('dl.kv');
-      const stat=card.querySelector('.ov-stat'); const affil=card.querySelector('.affil-list');
-      if(tbl) rows=rowsFromTable(tbl);
-      else if(dl){ rows=[['Field','Value']]; dl.querySelectorAll('dt').forEach(dt=>{ const dd=dt.nextElementSibling; rows.push([dt.textContent, dd?ddValue(dd):'']); }); }
-      else if(stat||affil){ rows=[];
-        if(stat){ rows.push(['Metric','Count']); stat.querySelectorAll('.ov-kpi').forEach(k=>rows.push([(k.querySelector('.ov-kpi-lbl')||{textContent:''}).textContent,(k.querySelector('.ov-kpi-num')||{textContent:''}).textContent])); }
-        if(affil){ if(rows.length) rows.push([]); rows.push(['Affiliation date','Affiliation']); affil.querySelectorAll('li').forEach(li=>rows.push([(li.querySelector('.affil-date')||{textContent:''}).textContent,(li.querySelector('.affil-name')||{textContent:''}).textContent])); }
-      }
-      if(!rows || rows.length===0) rows=[['No data to display']];
-      download(name, rows);
-      return name;
-    }
-    // Inject an Export item into every card section's kebab menu
+    // Tag existing kebab "Print" items so they actually print
+    document.querySelectorAll('section.panel .kebab-menu .kebab-item').forEach(function(it){ if(/print/i.test(it.textContent)) it.setAttribute('data-print',''); });
+    // Ensure every card section has a Print action in its kebab
     document.querySelectorAll('section.panel').forEach(function(panel){
       const header=panel.querySelector('.panel-header'); if(!header) return;
       let tools=header.querySelector('.header-tools');
       if(!tools){ tools=document.createElement('div'); tools.className='header-tools'; header.appendChild(tools); }
       let wrap=tools.querySelector('.kebab-wrap');
-      if(!wrap){
-        wrap=document.createElement('div'); wrap.className='kebab-wrap';
-        wrap.innerHTML='<button class="hbtn kebab-btn" title="More actions"><svg class="svg-ico"><use href="#i-dots"/></svg></button><div class="kebab-menu"></div>';
-        tools.appendChild(wrap);
-      }
+      if(!wrap){ wrap=document.createElement('div'); wrap.className='kebab-wrap';
+        wrap.innerHTML='<button class="hbtn kebab-btn" title="More actions"><svg class="svg-ico"><use href="#i-dots"/></svg></button><div class="kebab-menu"></div>'; tools.appendChild(wrap); }
       const menu=wrap.querySelector('.kebab-menu');
-      if(menu && !menu.querySelector('[data-export]')){
-        const b=document.createElement('button'); b.className='kebab-item'; b.setAttribute('data-export','');
-        b.innerHTML='<svg class="svg-ico"><use href="#i-download"/></svg> Export CSV';
+      if(menu && !menu.querySelector('[data-print]')){
+        const b=document.createElement('button'); b.className='kebab-item'; b.setAttribute('data-print','');
+        b.innerHTML='<svg class="svg-ico"><use href="#i-printer"/></svg> Print';
         menu.insertBefore(b, menu.firstChild);
       }
     });
-    // Inject an Export icon into every overview info-card header (those with an expand control)
+    // Overview info-cards: a Print icon next to the expand control
     document.querySelectorAll('#sec-overview .info-card').forEach(function(card){
       const head=card.querySelector('.ic-head'); if(!head) return;
       const expand=head.querySelector('.ic-expand'); if(!expand) return;
-      if(head.querySelector('.ic-export')) return;
-      const b=document.createElement('button'); b.type='button'; b.className='ic-export'; b.title='Export CSV'; b.setAttribute('data-export-ic','');
-      b.innerHTML='<svg class="svg-ico"><use href="#i-download"/></svg>';
-      head.appendChild(b);
+      if(head.querySelector('.ic-print')) return;
+      const b=document.createElement('button'); b.type='button'; b.className='ic-print'; b.title='Print'; b.setAttribute('data-print','');
+      b.innerHTML='<svg class="svg-ico"><use href="#i-printer"/></svg>'; head.appendChild(b);
     });
-    // Handle export clicks (card sections + overview info-cards)
+    // Delegated click -> print the enclosing card section or overview card
     document.addEventListener('click', function(e){
-      const b=e.target.closest('[data-export], [data-export-ic]'); if(!b) return;
+      const b=e.target.closest('[data-print]'); if(!b) return;
       e.preventDefault(); e.stopPropagation();
       document.querySelectorAll('.kebab-menu').forEach(x=>x.classList.remove('open'));
-      const panel=b.closest('section.panel');
-      const ic=b.closest('.info-card');
-      let name;
-      if(panel) name=exportPanel(panel);
-      else if(ic) name=exportInfoCard(ic);
-      else return;
-      exportToast('Exported “'+name+'” as CSV');
+      printTarget(b.closest('section.panel') || b.closest('.info-card'));
     });
-    function exportToast(msg){
-      let t=document.getElementById('app-toast');
-      if(!t){ t=document.createElement('div'); t.id='app-toast'; t.className='app-toast'; document.body.appendChild(t); }
-      t.innerHTML='<svg class="svg-ico"><use href="#i-check"/></svg><span></span>';
-      t.querySelector('span').textContent=msg;
-      requestAnimationFrame(()=>t.classList.add('show'));
-      clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'), 2600);
-    }
+  })();
+
+  /* ===== Patient-header MRN badge -> dropdown of all MRNs ===== */
+  (function(){
+    const btn=document.getElementById('mrn-count'), menu=document.getElementById('mrn-menu');
+    if(!btn||!menu) return;
+    const close=()=>{ menu.hidden=true; btn.setAttribute('aria-expanded','false'); };
+    btn.addEventListener('click', e=>{ e.stopPropagation(); const willOpen=menu.hidden; menu.hidden=!willOpen; btn.setAttribute('aria-expanded', willOpen?'true':'false'); });
+    document.addEventListener('click', e=>{ if(!menu.hidden && !menu.contains(e.target) && e.target!==btn) close(); });
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape') close(); });
   })();
 
   /* Expanding header search */
