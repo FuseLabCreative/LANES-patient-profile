@@ -608,7 +608,9 @@
   .sec-fp-side h3{ margin:0 0 .9rem; font-size:0.95rem; font-weight:600; color:var(--gray-900); }
   .sec-fp-side .filters{ display:flex; flex-direction:column; gap:.85rem; align-items:stretch; }
   .sec-fp-side .filters > *{ width:100%; flex:0 0 auto !important; margin:0 !important; }
-  .sec-fp-main .table-scroll{ margin:0; overflow:auto; flex:1 1 auto; min-height:0; }
+  .sec-fp-main .table-scroll, .sec-fp-main .table-scroll-sm{ margin:0; overflow:auto; flex:1 1 auto; min-height:0; }
+  /* counter pill is gray-200 = page bg in fullscreen, so give it contrast there */
+  .sec-fp-title .sn-count{ background:#fff; color:var(--gray-600); border:1px solid var(--gray-300); }
   .sec-fp-navhost{ flex:0 0 auto; }
   .sec-fp-navhost .lanes-navbar{ position:static; }
   .sec-fp-main .lanes-table{ width:100%; }
