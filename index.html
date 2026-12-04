@@ -903,11 +903,10 @@
   .cml-lines > span{ border-left:1px dashed var(--gray-300); }
   .cml-bars{ position:relative; z-index:1; }
   .cml-bar{ position:absolute; height:34px; display:inline-flex; align-items:center; padding:0 1.1rem;
-    border-radius:999px; background:var(--gray-900); color:#fff; font-size:.85rem; font-weight:600; white-space:nowrap;
-    box-shadow:0 6px 16px rgba(18,38,63,.18); }
-  .cml-bar .cml-bar-n{ margin-left:.5rem; font-weight:500; opacity:.7; font-size:.78rem; }
-  .cml-axis{ position:relative; z-index:1; display:grid; margin-top:.4rem; padding-top:.55rem; border-top:1px solid var(--gray-200); }
-  .cml-axis > span{ font-size:.78rem; font-style:italic; color:var(--gray-500); padding-left:.1rem; }
+    border-radius:999px; background:var(--primary); color:#fff; font-size:.85rem; font-weight:600; white-space:nowrap; }
+  .cml-bar .cml-bar-n{ margin-left:.5rem; font-weight:500; opacity:.8; font-size:.78rem; }
+  .cml-axis{ position:relative; z-index:1; display:grid; margin-bottom:.6rem; padding-bottom:.55rem; border-bottom:1px solid var(--gray-200); }
+  .cml-axis > span{ font-size:.78rem; font-weight:600; color:var(--gray-500); padding-left:.1rem; }
   .cml-cols{ position:relative; z-index:1; display:grid; margin-top:.9rem; align-items:start; }
   .cml-col{ padding-right:1.1rem; min-width:0; }
   .cml-ev{ margin-bottom:.8rem; }
@@ -917,7 +916,7 @@
   .cml-ev-row{ font-size:.75rem; color:var(--gray-600); line-height:1.45; padding-left:.95rem; }
   .cml-ev-type{ display:inline-block; margin-top:.25rem; margin-left:.95rem; font-size:.66rem; font-weight:600; letter-spacing:.02em;
     text-transform:uppercase; color:var(--primary); background:rgba(44,123,229,.1); border-radius:999px; padding:.08rem .5rem; }
-  .cml-col-empty{ font-size:.76rem; font-style:italic; color:var(--gray-400); padding-top:.1rem; }
+  .cml-col-empty{ font-size:.76rem; color:var(--gray-400); padding-top:.1rem; }
 
   /* ===== Empty state ===== */
   .panel-empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
@@ -3494,7 +3493,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
         '</div>').join('');
       cols.appendChild(col);
     });
-    el.appendChild(lines); el.appendChild(bars); el.appendChild(axis); el.appendChild(cols);
+    el.appendChild(lines); el.appendChild(axis); el.appendChild(bars); el.appendChild(cols);
   })();
 
   /* ===== Patient-header MRN badge -> dropdown of all MRNs ===== */
