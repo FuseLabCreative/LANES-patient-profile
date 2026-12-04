@@ -901,17 +901,18 @@
   /* ===== Clinical Timeline — month columns with a grey header band + day ticks ===== */
   .ctl3{ position:relative; min-width:860px; padding:0; }
   /* grey band bleeds to the card edges (cancels .ctl-scroll padding), content stays aligned with the columns */
-  .ctl3-head{ background:var(--gray-100); border-bottom:1px solid var(--gray-200); border-radius:0; margin:-.5rem -1.25rem 0; padding:.95rem 1.25rem .7rem; }
+  .ctl3-head{ background:var(--gray-100); border-bottom:1px solid var(--gray-300); border-radius:0; margin:-.5rem -1.25rem 0; padding:.95rem 1.25rem 0; }
   .ctl3-periods{ display:grid; gap:0; }
   .ctl3-period{ padding-left:1rem; padding-right:1rem; min-width:0; }
   .ctl3-period-big{ font-size:1rem; font-weight:700; color:var(--primary); line-height:1.25; white-space:nowrap; }
   .ctl3-period-sub{ font-size:.78rem; color:var(--gray-500); margin-top:.05rem; }
   /* ruler: per-month segments of day ticks; first tick of each month aligns to its column border */
-  .ctl3-ruler{ display:grid; margin-top:.8rem; }
-  .ctl3-rseg{ display:flex; justify-content:space-between; align-items:flex-start; height:11px; border-top:1px solid var(--gray-300); }
-  .ctl3-rseg i{ width:1px; height:6px; background:var(--gray-400); }
-  .ctl3-cols{ display:grid; margin-top:.9rem; align-items:start; }
-  .ctl3-col{ border-left:1px solid var(--gray-200); padding:.15rem 1.1rem 0 1rem; min-width:0; }
+  .ctl3-ruler{ display:grid; margin-top:.85rem; }
+  .ctl3-rseg{ display:flex; justify-content:space-between; align-items:flex-end; height:16px; }
+  .ctl3-rseg i{ width:1px; height:7px; background:var(--gray-400); }
+  .ctl3-rseg i.maj{ height:16px; width:2px; background:var(--gray-500); border-radius:1px; }
+  .ctl3-cols{ display:grid; margin-top:0; align-items:stretch; }
+  .ctl3-col{ border-left:1px solid var(--gray-200); padding:.95rem 1.1rem .5rem 1rem; min-width:0; }
   .ctl3-ev{ margin-bottom:.85rem; }
   .ctl3-ev:last-child{ margin-bottom:0; }
   .ctl3-ev-title{ font-size:.84rem; font-weight:600; color:var(--gray-900); line-height:1.3; }
@@ -3487,7 +3488,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     const periods=document.createElement('div'); periods.className='ctl3-periods'; periods.style.gridTemplateColumns=cols;
     periods.innerHTML=months.map(m=>'<div class="ctl3-period"><div class="ctl3-period-big">'+m.label+'</div><div class="ctl3-period-sub">'+m.year+' · '+visitTxt(m)+'</div></div>').join('');
     const ruler=document.createElement('div'); ruler.className='ctl3-ruler'; ruler.style.gridTemplateColumns=cols;
-    ruler.innerHTML=months.map(m=>'<div class="ctl3-rseg">'+'<i></i>'.repeat(daysIn(m))+'</div>').join('');
+    ruler.innerHTML=months.map(m=>{ const d=daysIn(m); let t=''; for(let i=0;i<d;i++){ t+='<i'+(i%7===0?' class="maj"':'')+'></i>'; } return '<div class="ctl3-rseg">'+t+'</div>'; }).join('');
     head.appendChild(periods); head.appendChild(ruler);
     // visit columns (always visible), each in its own bordered lane aligned to its month
     const colsEl=document.createElement('div'); colsEl.className='ctl3-cols'; colsEl.style.gridTemplateColumns=cols;
