@@ -899,8 +899,9 @@
     color:var(--primary); background:rgba(44,123,229,.1); border-radius:999px; padding:.08rem .5rem; }
 
   /* ===== Clinical Timeline — month columns with a grey header band + day ticks ===== */
-  .ctl3{ position:relative; min-width:860px; padding:.25rem 0 .25rem; }
-  .ctl3-head{ background:var(--gray-100); border:1px solid var(--gray-200); border-radius:.5rem; padding:.95rem 0 .7rem; }
+  .ctl3{ position:relative; min-width:860px; padding:0; }
+  /* grey band bleeds to the card edges (cancels .ctl-scroll padding), content stays aligned with the columns */
+  .ctl3-head{ background:var(--gray-100); border-bottom:1px solid var(--gray-200); border-radius:0; margin:-.5rem -1.25rem 0; padding:.95rem 1.25rem .7rem; }
   .ctl3-periods{ display:grid; gap:0; }
   .ctl3-period{ padding-left:1rem; padding-right:1rem; min-width:0; }
   .ctl3-period-big{ font-size:1rem; font-weight:700; color:var(--primary); line-height:1.25; white-space:nowrap; }
