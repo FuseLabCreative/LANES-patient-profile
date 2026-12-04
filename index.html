@@ -907,9 +907,9 @@
     border-radius:999px; background:var(--primary); color:#fff; font-size:.85rem; font-weight:600; white-space:nowrap; }
   .cml-bar .cml-bar-n{ margin-left:.5rem; font-weight:500; opacity:.8; font-size:.78rem; }
   .cml-axis{ position:relative; z-index:1; display:grid; margin-bottom:.6rem; padding-bottom:.55rem; border-bottom:1px solid var(--gray-200); }
-  .cml-axis > span{ font-size:.78rem; font-weight:600; color:var(--gray-500); padding-left:.1rem; }
+  .cml-axis > span{ font-size:.78rem; font-weight:600; color:var(--gray-500); padding-left:.9rem; }
   .cml-cols{ position:relative; z-index:1; display:grid; margin-top:.9rem; align-items:start; }
-  .cml-col{ padding-right:1.1rem; min-width:0; }
+  .cml-col{ padding-left:.9rem; padding-right:1.1rem; min-width:0; }
   .cml-ev{ margin-bottom:.8rem; }
   .cml-ev-top{ display:flex; align-items:center; gap:.4rem; }
   .cml-dotmark{ width:7px; height:7px; border-radius:50%; background:var(--primary); flex:none; }
@@ -3480,7 +3480,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     months.forEach((m,i)=>{
       if(!m.items.length) return;            // empty month: no bar
       const bar=document.createElement('div'); bar.className='cml-bar';
-      bar.style.left='calc('+(i*colPct)+'% + 2px)';
+      bar.style.left='calc('+(i*colPct)+'% + 14px)';
       bar.style.top=(row*barPitch)+'px';
       bar.style.maxWidth='calc('+(colPct*1.9)+'% - 6px)';
       bar.innerHTML=m.label+' '+m.year+(m.items.length>1?'<span class="cml-bar-n">'+m.items.length+' visits</span>':'');
