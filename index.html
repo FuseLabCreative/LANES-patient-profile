@@ -3442,22 +3442,37 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       const table = scope.querySelector('table.lanes-table'); if(!table || !table.tBodies[0]) return;
       const rows = [...table.tBodies[0].rows].filter(r=>!r.classList.contains('sa-fill-row'));
       if(!rows.length) return;
-      const pages = Math.max(1, Math.ceil(rows.length/PER));
-      let page = 0;
+      let per = PER, page = 0;
       const info = pager.querySelector(':scope > span');
       const pageSpan = pager.querySelector('.pg-controls > span');
+      const controls = pager.querySelector('.pg-controls');
       const btns = pager.querySelectorAll('.pg-btn');
       const prev = btns[0], next = btns[1];
+      const pagesCount = ()=> Math.max(1, Math.ceil(rows.length/per));
       function render(){
-        rows.forEach((r,i)=>{ r.style.display = (i>=page*PER && i<(page+1)*PER) ? '' : 'none'; });
-        const a = page*PER+1, b = Math.min((page+1)*PER, rows.length);
+        const pages = pagesCount(); if(page>=pages) page=pages-1; if(page<0) page=0;
+        rows.forEach((r,i)=>{ r.style.display = (i>=page*per && i<(page+1)*per) ? '' : 'none'; });
+        const a = page*per+1, b = Math.min((page+1)*per, rows.length);
         if(info) info.textContent = a+' to '+b+' of '+rows.length;
         if(pageSpan) pageSpan.textContent = 'Page '+(page+1)+' of '+pages;
         if(prev) prev.disabled = page===0;
         if(next) next.disabled = page>=pages-1;
+        if(controls) controls.style.display = pages<=1 ? 'none' : '';   // one page -> no pager controls
       }
       if(prev) prev.addEventListener('click', e=>{ e.preventDefault(); if(page>0){ page--; render(); } });
-      if(next) next.addEventListener('click', e=>{ e.preventDefault(); if(page<pages-1){ page++; render(); } });
+      if(next) next.addEventListener('click', e=>{ e.preventDefault(); if(page<pagesCount()-1){ page++; render(); } });
+      // controller so full-screen can switch to "fit the page" sizing and back
+      pager._pg = {
+        reset(){ per=PER; page=0; render(); },
+        fitFullscreen(scrollEl){
+          const vis = rows.find(r=>r.style.display!=='none') || rows[0];
+          const rowH = vis.getBoundingClientRect().height || 40;
+          const theadH = table.tHead ? table.tHead.getBoundingClientRect().height : 0;
+          const avail = (scrollEl ? scrollEl.clientHeight : 0) - theadH;
+          per = Math.max(1, Math.floor((avail>40 ? avail : 500) / (rowH||40)));
+          page = 0; render();
+        }
+      };
       render();
     });
   })();
@@ -4791,6 +4806,15 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
         expand.innerHTML='<svg class="svg-ico"><use href="#i-fullscreen"/></svg>';
         if(kebab) tools.insertBefore(expand, kebab); else tools.appendChild(expand);
         expand.addEventListener('click', ()=>openFull(panel));
+        // bigger widgets whose only kebab action is Print: drop the menu, put a Print icon next to full screen
+        if(kebab){
+          const items=kebab.querySelectorAll('.kebab-menu .kebab-item');
+          if(items.length===1 && /print/i.test(items[0].textContent)){
+            const pr=document.createElement('button'); pr.type='button'; pr.className='hbtn print-btn'; pr.title='Print'; pr.setAttribute('data-print','');
+            pr.innerHTML='<svg class="svg-ico"><use href="#i-printer"/></svg>';
+            kebab.replaceWith(pr);
+          }
+        }
         const viz=document.createElement('div'); viz.className='sec-viz'; viz.style.display='none';
         const headHtml='<span class="sv-head-main">'+cd.title+'</span><span class="sv-scope"><svg class="svg-ico"><use href="#i-filter"/></svg>Current table page</span>';
         viz.innerHTML='<div class="sv-head">'+headHtml+'</div><div class="sec-chart"></div><div class="sv-fallback">'+fallbackRows(cd)+'</div>';
@@ -4829,17 +4853,21 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
         const filters=panel.querySelector('.filters');
         const pager=panel.querySelector('.lanes-pagination'); const footer=panel.querySelector('.table-footer'); const note=panel.querySelector('.table-note');
         const ph=[];
-        const move=(el,dest)=>{ if(!el) return; const m=document.createComment('ph'); el.parentNode.insertBefore(m, el); ph.push([el,m]); dest.appendChild(el); };
+        const move=(el,dest)=>{ if(!el || el.parentNode===dest) return; const m=document.createComment('ph'); el.parentNode.insertBefore(m, el); ph.push([el,m]); dest.appendChild(el); };
         fpTitle.innerHTML = title?title.innerHTML:'';
         move(note, fpMain); move(host, fpMain); move(footer, fpMain); move(pager, fpMain);
         if(filters){ move(filters, fpFilters); fpSide.style.display=''; fp.classList.remove('fp-nofilters'); }
         else { fpSide.style.display='none'; fp.classList.add('fp-nofilters'); }
-        fpState={ph};
+        fpState={ph, pager};
         fp.classList.add('open'); document.body.classList.add('sec-full-open');
+        // full screen: fit as many rows as the page allows (pagination only if they overflow)
+        if(pager && pager._pg){ requestAnimationFrame(()=>{ const sc=fpMain.querySelector('.table-scroll, .table-scroll-sm'); pager._pg.fitFullscreen(sc); }); }
       }
       function closeFull(){ if(!fpState) return;
+        const pg=fpState.pager;
         fpState.ph.forEach(([el,m])=>{ m.parentNode.insertBefore(el, m); m.remove(); });
         fpState=null; fp.classList.remove('open'); document.body.classList.remove('sec-full-open');
+        if(pg && pg._pg) pg._pg.reset();   // back to 5 rows per page
       }
       window.__openFull=openFull;
       fp.querySelector('#sec-fp-back').addEventListener('click', closeFull);
