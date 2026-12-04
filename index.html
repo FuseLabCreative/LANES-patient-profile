@@ -857,14 +857,14 @@
 
   /* ===== Bar chart (Falcon style, chart palette) ===== */
   .chart-title{ text-align:left; font-weight:600; color:var(--gray-900); font-size:.9rem; margin-bottom:.6rem; }
-  .chart-legend{ display:flex; justify-content:flex-start; gap:1.25rem; font-size:0.875rem; color:var(--gray-700); margin-bottom:1rem; flex-wrap:wrap; }
+  .chart-legend{ display:flex; justify-content:flex-start; gap:1.25rem; font-size:0.875rem; color:var(--gray-900); margin-bottom:1rem; flex-wrap:wrap; }
   .chart-legend span{ display:inline-flex; align-items:center; gap:.4rem; }
   .chart-legend i{ width:12px; height:12px; border-radius:3px; display:inline-block; }
   .sw-emergency{ background:var(--chart-emergency); } .sw-inpatient{ background:var(--chart-inpatient); } .sw-outpatient{ background:var(--chart-outpatient); }
 
   .chart-grid{ display:grid; grid-template-columns:minmax(120px,250px) 1fr; column-gap:.75rem; max-width:1100px; }
   .crow{ display:contents; }
-  .clabel{ font-size:0.875rem; color:var(--gray-700); text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  .clabel{ font-size:0.875rem; color:var(--gray-900); text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     display:flex; align-items:center; justify-content:flex-start; height:30px; }
   .cbar-wrap{ height:30px; display:flex; align-items:center; }
   .cbar{ position:relative; width:100%; height:16px;
@@ -970,7 +970,7 @@
   .result-table th:nth-child(4), .result-table td:nth-child(4){ width:24%; }
   .result-table th{ text-align:left; padding:.45rem .6rem; color:var(--gray-600); font-weight:600; border-bottom:1px solid var(--gray-300);
     font-size:0.875rem; text-transform:none; letter-spacing:normal; position:sticky; top:0; background:#fff; z-index:1; }
-  .result-table td{ padding:.45rem .6rem; border-bottom:1px solid var(--gray-200); color:var(--gray-700); }
+  .result-table td{ padding:.45rem .6rem; border-bottom:1px solid var(--gray-200); color:var(--gray-900); }
   @media (max-width:1400px){ .labs-split{ flex-direction:column; } .labs-list{ width:100%; border-right:none; max-height:260px; } }
 
   /* ONE scrollbar style for every scroll area */
@@ -1310,7 +1310,7 @@
   .ov-kv{ display:flex; justify-content:space-between; gap:.6rem; font-size:0.875rem; padding:.22rem 0; }
   .ov-kv .k{ color:var(--gray-500); flex:0 0 auto; } .ov-kv .v{ color:var(--gray-800); text-align:right; }
   .ov-sub{ font-size:0.875rem; text-transform:none; letter-spacing:normal; color:var(--gray-500); font-weight:600; margin:.9rem 0 .45rem; }
-  .ov-aff{ font-size:0.875rem; color:var(--gray-700); padding:.2rem 0; }
+  .ov-aff{ font-size:0.875rem; color:var(--gray-900); padding:.2rem 0; }
   .ov-item{ padding:.5rem 0; border-top:1px dashed var(--gray-200); }
   .ov-item:first-of-type{ border-top:none; }
   .ov-item .t{ font-size:0.875rem; color:var(--gray-800); }
