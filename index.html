@@ -3417,6 +3417,17 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
   /* ===== Table pagination: show 5 rows per page, rest via footer controls ===== */
   (function(){
     const PER=5;
+    const CTRL='<div class="pg-controls"><button class="pg-btn icon"><svg class="svg-ico"><use href="#i-cl"/></svg></button><span style="padding:0 .4rem;">Page 1 of 1</span><button class="pg-btn icon"><svg class="svg-ico"><use href="#i-cr"/></svg></button></div>';
+    // Upgrade plain "N total" footers (tables with >5 rows) into paginated footers
+    document.querySelectorAll('.table-footer').forEach(function(ft){
+      if(ft.classList.contains('lanes-pagination')) return;
+      const scope=ft.closest('.subpanel')||ft.closest('section.panel'); if(!scope) return;
+      const table=scope.querySelector('table.lanes-table'); if(!table||!table.tBodies[0]) return;
+      const rows=[...table.tBodies[0].rows].filter(r=>!r.classList.contains('sa-fill-row'));
+      if(rows.length<=PER) return;   // 5 or fewer rows: keep the "N total" footer as-is
+      ft.classList.add('lanes-pagination');
+      ft.innerHTML='<span></span>'+CTRL;
+    });
     document.querySelectorAll('.lanes-pagination').forEach(function(pager){
       const scope = pager.closest('.subpanel') || pager.closest('section.panel'); if(!scope) return;
       const table = scope.querySelector('table.lanes-table'); if(!table || !table.tBodies[0]) return;
