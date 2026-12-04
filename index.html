@@ -482,8 +482,7 @@
   .panel{ background:#fff; border-radius:var(--radius); box-shadow:var(--card-shadow); overflow:hidden; min-width:0;
     display:flex; flex-direction:column; }
   /* standardized card height — every section card is the same size; data scrolls inside */
-  .main-grid > section{ height:500px; }
-  .main-grid > section.sec-auto{ height:auto; }
+  .main-grid > section{ height:auto; }   /* hug content — no empty space below short tables */
   .panel > .table-scroll, .panel > .table-scroll-sm, .panel > .labs-split{ flex:1 1 auto; min-height:0; }
   .subpanel.active{ display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
   .subpanel.active > .table-scroll, .subpanel.active > .table-scroll-sm{ flex:1 1 auto; min-height:0; }
@@ -897,6 +896,28 @@
   .ctl-card-row b{ font-weight:500; color:var(--gray-700); }
   .ctl-card-type{ display:inline-block; margin-top:.35rem; font-size:.68rem; font-weight:600; letter-spacing:.02em;
     text-transform:uppercase; color:var(--primary); background:rgba(44,123,229,.1); border-radius:999px; padding:.08rem .5rem; }
+
+  /* ===== Clinical Timeline — month phases (Gantt/journey style) ===== */
+  .cml{ position:relative; min-width:900px; padding:.25rem 0 .25rem; }
+  .cml-lines{ position:absolute; inset:0 0 0 0; display:grid; pointer-events:none; z-index:0; }
+  .cml-lines > span{ border-left:1px dashed var(--gray-300); }
+  .cml-bars{ position:relative; z-index:1; }
+  .cml-bar{ position:absolute; height:34px; display:inline-flex; align-items:center; padding:0 1.1rem;
+    border-radius:999px; background:var(--gray-900); color:#fff; font-size:.85rem; font-weight:600; white-space:nowrap;
+    box-shadow:0 6px 16px rgba(18,38,63,.18); }
+  .cml-bar .cml-bar-n{ margin-left:.5rem; font-weight:500; opacity:.7; font-size:.78rem; }
+  .cml-axis{ position:relative; z-index:1; display:grid; margin-top:.4rem; padding-top:.55rem; border-top:1px solid var(--gray-200); }
+  .cml-axis > span{ font-size:.78rem; font-style:italic; color:var(--gray-500); padding-left:.1rem; }
+  .cml-cols{ position:relative; z-index:1; display:grid; margin-top:.9rem; align-items:start; }
+  .cml-col{ padding-right:1.1rem; min-width:0; }
+  .cml-ev{ margin-bottom:.8rem; }
+  .cml-ev-top{ display:flex; align-items:center; gap:.4rem; }
+  .cml-dotmark{ width:7px; height:7px; border-radius:50%; background:var(--primary); flex:none; }
+  .cml-ev-title{ font-size:.82rem; font-weight:600; color:var(--gray-900); line-height:1.25; }
+  .cml-ev-row{ font-size:.75rem; color:var(--gray-600); line-height:1.45; padding-left:.95rem; }
+  .cml-ev-type{ display:inline-block; margin-top:.25rem; margin-left:.95rem; font-size:.66rem; font-weight:600; letter-spacing:.02em;
+    text-transform:uppercase; color:var(--primary); background:rgba(44,123,229,.1); border-radius:999px; padding:.08rem .5rem; }
+  .cml-col-empty{ font-size:.76rem; font-style:italic; color:var(--gray-400); padding-top:.1rem; }
 
   /* ===== Empty state ===== */
   .panel-empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
@@ -3261,78 +3282,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
         </div>
       </div>
       <div class="ctl-scroll">
-        <div class="ctl">
-          <div class="ctl-line"></div>
-          <div class="ctl-months">
-            <div class="ctl-month"><div class="ctl-month-label">2026-07</div><span class="ctl-dot"></span></div>
-            <div class="ctl-month"><div class="ctl-month-label">2026-08</div><span class="ctl-dot"></span></div>
-            <div class="ctl-month"><div class="ctl-month-label">2026-10</div><span class="ctl-dot"></span></div>
-            <div class="ctl-month"><div class="ctl-month-label">2026-11</div><span class="ctl-dot"></span></div>
-          </div>
-          <div class="ctl-events">
-            <div class="ctl-col">
-              <div class="ctl-card">
-                <div class="ctl-card-ico"><svg class="svg-ico"><use href="#i-calendar"/></svg></div>
-                <div class="ctl-card-body">
-                  <div class="ctl-card-title">Saban Community Clinic</div>
-                  <div class="ctl-card-row"><b>Admit:</b> 07/09/2026 08:12 AM (Thu)</div>
-                  <div class="ctl-card-row"><b>Discharge:</b> 07/09/2026 08:39 AM (Thu)</div>
-                  <span class="ctl-card-type">Outpatient</span>
-                </div>
-              </div>
-            </div>
-            <div class="ctl-col">
-              <div class="ctl-card">
-                <div class="ctl-card-ico"><svg class="svg-ico"><use href="#i-calendar"/></svg></div>
-                <div class="ctl-card-body">
-                  <div class="ctl-card-title">Saban Community Clinic</div>
-                  <div class="ctl-card-row"><b>Admit:</b> 08/31/2026 10:59 AM (Mon)</div>
-                  <div class="ctl-card-row"><b>Discharge:</b> 08/31/2026 11:22 AM (Mon)</div>
-                  <span class="ctl-card-type">Outpatient</span>
-                </div>
-              </div>
-            </div>
-            <div class="ctl-col">
-              <div class="ctl-card">
-                <div class="ctl-card-ico"><svg class="svg-ico"><use href="#i-calendar"/></svg></div>
-                <div class="ctl-card-body">
-                  <div class="ctl-card-title">Saban Community Clinic</div>
-                  <div class="ctl-card-row"><b>Admit:</b> 10/19/2026 02:16 PM (Mon)</div>
-                  <div class="ctl-card-row"><b>Discharge:</b> 10/19/2026 03:39 PM (Mon)</div>
-                  <span class="ctl-card-type">Outpatient</span>
-                </div>
-              </div>
-              <div class="ctl-card">
-                <div class="ctl-card-ico"><svg class="svg-ico"><use href="#i-calendar"/></svg></div>
-                <div class="ctl-card-body">
-                  <div class="ctl-card-title">Saban Community Clinic</div>
-                  <div class="ctl-card-row"><b>Admit:</b> 10/02/2026 03:26 PM (Fri)</div>
-                  <span class="ctl-card-type">Outpatient</span>
-                </div>
-              </div>
-            </div>
-            <div class="ctl-col">
-              <div class="ctl-card">
-                <div class="ctl-card-ico"><svg class="svg-ico"><use href="#i-calendar"/></svg></div>
-                <div class="ctl-card-body">
-                  <div class="ctl-card-title">Saban Community Clinic</div>
-                  <div class="ctl-card-row"><b>Admit:</b> 11/30/2026 09:58 AM (Mon)</div>
-                  <div class="ctl-card-row"><b>Discharge:</b> 11/30/2026 10:07 AM (Mon)</div>
-                  <span class="ctl-card-type">Outpatient</span>
-                </div>
-              </div>
-              <div class="ctl-card">
-                <div class="ctl-card-ico"><svg class="svg-ico"><use href="#i-calendar"/></svg></div>
-                <div class="ctl-card-body">
-                  <div class="ctl-card-title">Saban Community Clinic</div>
-                  <div class="ctl-card-row"><b>Admit:</b> 11/09/2026 12:49 PM (Mon)</div>
-                  <div class="ctl-card-row"><b>Discharge:</b> 11/09/2026 01:29 PM (Mon)</div>
-                  <span class="ctl-card-type">Outpatient</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div class="cml" id="cml"></div>
       </div>
     </section>
 
@@ -3491,6 +3441,60 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       if(next) next.addEventListener('click', e=>{ e.preventDefault(); if(page<pages-1){ page++; render(); } });
       render();
     });
+  })();
+
+  /* ===== Clinical Timeline (month phases) render ===== */
+  (function(){
+    const el=document.getElementById('cml'); if(!el) return;
+    const months=[
+      {label:'July', year:'2026', items:[
+        {clinic:'Saban Community Clinic', type:'Outpatient', admit:'07/09/2026 08:12 AM (Thu)', discharge:'07/09/2026 08:39 AM (Thu)'}]},
+      {label:'August', year:'2026', items:[
+        {clinic:'Saban Community Clinic', type:'Outpatient', admit:'08/31/2026 10:59 AM (Mon)', discharge:'08/31/2026 11:22 AM (Mon)'}]},
+      {label:'September', year:'2026', items:[]},
+      {label:'October', year:'2026', items:[
+        {clinic:'Saban Community Clinic', type:'Outpatient', admit:'10/02/2026 03:26 PM (Fri)', discharge:''},
+        {clinic:'Saban Community Clinic', type:'Outpatient', admit:'10/19/2026 02:16 PM (Mon)', discharge:'10/19/2026 03:39 PM (Mon)'}]},
+      {label:'November', year:'2026', items:[
+        {clinic:'Saban Community Clinic', type:'Outpatient', admit:'11/09/2026 12:49 PM (Mon)', discharge:'11/09/2026 01:29 PM (Mon)'},
+        {clinic:'Saban Community Clinic', type:'Outpatient', admit:'11/30/2026 09:58 AM (Mon)', discharge:'11/30/2026 10:07 AM (Mon)'}]},
+    ];
+    const n=months.length, colPct=100/n, barPitch=44;
+    // dashed gridlines (one column per month)
+    const lines=document.createElement('div'); lines.className='cml-lines'; lines.style.gridTemplateColumns='repeat('+n+',1fr)';
+    lines.innerHTML='<span></span>'.repeat(n);
+    // staggered month bars
+    const bars=document.createElement('div'); bars.className='cml-bars';
+    let row=0;
+    months.forEach((m,i)=>{
+      if(!m.items.length) return;            // empty month: no bar
+      const bar=document.createElement('div'); bar.className='cml-bar';
+      bar.style.left='calc('+(i*colPct)+'% + 2px)';
+      bar.style.top=(row*barPitch)+'px';
+      bar.style.maxWidth='calc('+(colPct*1.9)+'% - 6px)';
+      bar.innerHTML=m.label+' '+m.year+(m.items.length>1?'<span class="cml-bar-n">'+m.items.length+' visits</span>':'');
+      bars.appendChild(bar); row++;
+    });
+    bars.style.height=(row*barPitch+6)+'px';
+    // axis labels (month start)
+    const monNum={January:'01',February:'02',March:'03',April:'04',May:'05',June:'06',July:'07',August:'08',September:'09',October:'10',November:'11',December:'12'};
+    const axis=document.createElement('div'); axis.className='cml-axis'; axis.style.gridTemplateColumns='repeat('+n+',1fr)';
+    axis.innerHTML=months.map(m=>'<span>'+m.year+'-'+monNum[m.label]+'</span>').join('');
+    // detail columns
+    const cols=document.createElement('div'); cols.className='cml-cols'; cols.style.gridTemplateColumns='repeat('+n+',1fr)';
+    months.forEach(m=>{
+      const col=document.createElement('div'); col.className='cml-col';
+      if(!m.items.length){ col.innerHTML='<div class="cml-col-empty">No visits</div>'; cols.appendChild(col); return; }
+      col.innerHTML=m.items.map(it=>
+        '<div class="cml-ev">'+
+          '<div class="cml-ev-top"><span class="cml-dotmark"></span><span class="cml-ev-title">'+it.clinic+'</span></div>'+
+          '<div class="cml-ev-row"><b>Admit:</b> '+it.admit+'</div>'+
+          (it.discharge?'<div class="cml-ev-row"><b>Discharge:</b> '+it.discharge+'</div>':'')+
+          '<span class="cml-ev-type">'+it.type+'</span>'+
+        '</div>').join('');
+      cols.appendChild(col);
+    });
+    el.appendChild(lines); el.appendChild(bars); el.appendChild(axis); el.appendChild(cols);
   })();
 
   /* ===== Patient-header MRN badge -> dropdown of all MRNs ===== */
