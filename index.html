@@ -3488,7 +3488,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     const periods=document.createElement('div'); periods.className='ctl3-periods'; periods.style.gridTemplateColumns=cols;
     periods.innerHTML=months.map(m=>'<div class="ctl3-period"><div class="ctl3-period-big">'+m.label+'</div><div class="ctl3-period-sub">'+m.year+' · '+visitTxt(m)+'</div></div>').join('');
     const ruler=document.createElement('div'); ruler.className='ctl3-ruler'; ruler.style.gridTemplateColumns=cols;
-    ruler.innerHTML=months.map(m=>{ const d=daysIn(m); let t=''; for(let i=0;i<d;i++){ t+='<i'+(i%7===0?' class="maj"':'')+'></i>'; } return '<div class="ctl3-rseg">'+t+'</div>'; }).join('');
+    ruler.innerHTML=months.map(m=>{ const d=daysIn(m); let t=''; for(let i=0;i<d;i++){ t+='<i'+(i===0?' class="maj"':'')+'></i>'; } return '<div class="ctl3-rseg">'+t+'</div>'; }).join('');
     head.appendChild(periods); head.appendChild(ruler);
     // visit columns (always visible), each in its own bordered lane aligned to its month
     const colsEl=document.createElement('div'); colsEl.className='ctl3-cols'; colsEl.style.gridTemplateColumns=cols;
