@@ -3486,16 +3486,25 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
   (function(){
     const el=document.getElementById('ctl3'); if(!el) return;
     const months=[
+      {label:'June', year:'2026', items:[
+        {clinic:'Saban Community Clinic', type:'Outpatient', admit:'06/05/2026 09:40 AM (Fri)', discharge:'06/05/2026 10:05 AM (Fri)'},
+        {clinic:'LAC + USC Medical Center', type:'Emergency', admit:'06/22/2026 11:18 PM (Mon)', discharge:'06/23/2026 03:47 AM (Tue)'}]},
       {label:'July', year:'2026', items:[
-        {clinic:'Saban Community Clinic', type:'Outpatient', admit:'07/09/2026 08:12 AM (Thu)', discharge:'07/09/2026 08:39 AM (Thu)'}]},
+        {clinic:'Saban Community Clinic', type:'Outpatient', admit:'07/09/2026 08:12 AM (Thu)', discharge:'07/09/2026 08:39 AM (Thu)'},
+        {clinic:'Valley Community Healthcare', type:'Outpatient', admit:'07/21/2026 01:30 PM (Tue)', discharge:'07/21/2026 02:02 PM (Tue)'}]},
       {label:'August', year:'2026', items:[
+        {clinic:'Olive View-UCLA Medical Center', type:'Inpatient', admit:'08/14/2026 06:25 AM (Fri)', discharge:'08/18/2026 11:40 AM (Tue)'},
         {clinic:'Saban Community Clinic', type:'Outpatient', admit:'08/31/2026 10:59 AM (Mon)', discharge:'08/31/2026 11:22 AM (Mon)'}]},
-      {label:'September', year:'2026', items:[]},
+      {label:'September', year:'2026', items:[
+        {clinic:'St Johns Well Child & Family', type:'Outpatient', admit:'09/16/2026 03:05 PM (Wed)', discharge:'09/16/2026 03:38 PM (Wed)'}]},
       {label:'October', year:'2026', items:[
         {clinic:'Saban Community Clinic', type:'Outpatient', admit:'10/02/2026 03:26 PM (Fri)', discharge:''},
-        {clinic:'Saban Community Clinic', type:'Outpatient', admit:'10/19/2026 02:16 PM (Mon)', discharge:'10/19/2026 03:39 PM (Mon)'}]},
+        {clinic:'Northeast Valley Health', type:'Outpatient', admit:'10/12/2026 09:15 AM (Mon)', discharge:'10/12/2026 09:52 AM (Mon)'},
+        {clinic:'Saban Community Clinic', type:'Outpatient', admit:'10/19/2026 02:16 PM (Mon)', discharge:'10/19/2026 03:39 PM (Mon)'},
+        {clinic:'LAC + USC Medical Center', type:'Emergency', admit:'10/28/2026 07:44 PM (Wed)', discharge:'10/29/2026 01:12 AM (Thu)'}]},
       {label:'November', year:'2026', items:[
         {clinic:'Saban Community Clinic', type:'Outpatient', admit:'11/09/2026 12:49 PM (Mon)', discharge:'11/09/2026 01:29 PM (Mon)'},
+        {clinic:'Valley Community Healthcare', type:'Outpatient', admit:'11/17/2026 10:22 AM (Tue)', discharge:'11/17/2026 10:58 AM (Tue)'},
         {clinic:'Saban Community Clinic', type:'Outpatient', admit:'11/30/2026 09:58 AM (Mon)', discharge:'11/30/2026 10:07 AM (Mon)'}]},
     ];
     const n=months.length;
