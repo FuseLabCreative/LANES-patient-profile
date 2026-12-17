@@ -1915,11 +1915,12 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
 .qn-card .qn-arrow{ margin-left:auto; }
 /* landing: keep the quick-access row aligned to the form column as the card expands */
 /* quick-access now lives inside the form column, below Clear all, with a divider */
-.quick-nav{ max-width:none; width:100%; margin:1.5rem 0 0; padding-top:1.5rem; border-top:1px solid var(--gray-200); }
+/* quick-access: a light-grey strip at the bottom of the card, white button cards inside */
+.quick-nav{ max-width:none; width:auto; background:var(--gray-100); margin:1.5rem -2rem -1.75rem; padding:1.4rem 2rem 1.6rem; border-top:none; }
 .quick-nav-label{ display:none; }
 .quick-nav-cards{ grid-template-columns:1fr; gap:.6rem; }
-.qn-card{ background:var(--gray-100); border-color:transparent; }
-.qn-card:hover{ background:rgba(44,123,229,.06); border-color:var(--primary); }
+.qn-card{ background:#fff; border-color:var(--gray-200); }
+.qn-card:hover{ background:#fff; border-color:var(--primary); }
 .qn-card{ border:1px solid var(--gray-200); padding:1rem 1.15rem; border-radius:10px; align-items:center; }
 .qn-card:hover{ border-color:var(--primary); background:rgba(44,123,229,.035); transform:none; }
 .qn-card .qn-text{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; }
