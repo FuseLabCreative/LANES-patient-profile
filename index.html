@@ -2447,11 +2447,16 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
   <div class="nav-host"></div>
   <div class="sa-headband"><div class="sa-headband-inner">
     <div class="sa-pagehead">
+      <button type="button" class="sa-headback js-back-home" title="Back to home"><svg class="svg-ico"><use href="#i-cl"/></svg></button>
       <div class="sa-clinic">
         <span class="sa-clinic-text">
+          <nav class="ph-crumb sa-crumb" aria-label="Breadcrumb">
+            <a href="#" class="phc-home js-back-home"><svg class="svg-ico"><use href="#i-home"/></svg>Home</a>
+            <span class="phc-sep">/</span>
+            <span class="phc-cur">Audit Reports</span>
+          </nav>
           <span class="hdr-nameline">
             <span class="sa-clinic-name">Audit Reports</span>
-            <button class="sa-edit-btn" id="audit-back" type="button" title="Back to search"><svg class="svg-ico"><use href="#i-cl"/></svg>Back to search</button>
           </span>
           <span class="sa-clinic-badge">Access &amp; disclosure activity · last 30 days</span>
         </span>
