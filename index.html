@@ -1200,6 +1200,14 @@
   body.v2 .panel-body{ padding:1.75rem; }
   /* larger, bolder section titles */
   body.v2 .panel-title{ font-size:1.325rem; font-weight:500; color:var(--gray-900); letter-spacing:-.01em; }
+  /* ===== collapsible widgets ===== */
+  .wcollapse{ display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; margin:-.2rem .4rem -.2rem -.3rem; padding:0; border:none; background:none; color:var(--gray-500); cursor:pointer; border-radius:7px; flex:0 0 auto; }
+  .wcollapse:hover{ background:var(--gray-100); color:var(--gray-900); }
+  .wcollapse .svg-ico{ width:18px; height:18px; transition:transform .2s ease; }
+  section.panel.wcollapsed .wcollapse .svg-ico, .info-card.wcollapsed .wcollapse .svg-ico{ transform:rotate(-90deg); }
+  section.panel.wcollapsed > :not(.panel-header){ display:none !important; }
+  .info-card.wcollapsed > :not(.ic-head){ display:none !important; }
+  .info-card .ic-head .wcollapse{ width:26px; height:26px; }
   body.v2 .lanes-table th, body.v2 .lanes-table td{ padding-left:1.75rem; padding-right:1.75rem; }
   body.v2 .lanes-table th:first-child, body.v2 .lanes-table td:first-child{ padding-left:1.75rem; }
   body.v2 .lanes-table th:last-child, body.v2 .lanes-table td:last-child{ padding-right:1.75rem; }
@@ -5412,6 +5420,32 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     const addNote=document.getElementById('ph-addnote-btn'); if(addNote) addNote.addEventListener('click',open);
     const notesBtn=document.getElementById('ph-notes-btn'); if(notesBtn) notesBtn.addEventListener('click',open);
     updateBadge();
+  })();
+
+  /* ===== Collapsible widgets: chevron on each widget header; title stays visible ===== */
+  (function(){
+    const KEY='lanes-collapsed';
+    let state={}; try{ state=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+    const persist=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} };
+    const chevron='<svg class="svg-ico"><use href="#i-cd"/></svg>';
+    function addBtn(host, headSel){
+      const head=host.querySelector(headSel); if(!head || head.querySelector('.wcollapse')) return;
+      const btn=document.createElement('button'); btn.type='button'; btn.className='wcollapse';
+      btn.setAttribute('aria-label','Collapse or expand'); btn.title='Collapse / expand'; btn.innerHTML=chevron;
+      head.insertBefore(btn, head.firstChild);
+      if(host.id && state[host.id]){ host.classList.add('wcollapsed'); btn.setAttribute('aria-expanded','false'); }
+      else btn.setAttribute('aria-expanded','true');
+    }
+    document.querySelectorAll('.main-grid > section.panel').forEach(p=>addBtn(p,'.panel-header'));
+    document.querySelectorAll('#sec-overview .info-card').forEach(c=>addBtn(c,'.ic-head'));
+    document.addEventListener('click', function(e){
+      const btn=e.target.closest('.wcollapse'); if(!btn) return;
+      e.preventDefault(); e.stopPropagation();
+      const host=btn.closest('section.panel, .info-card'); if(!host) return;
+      const now=host.classList.toggle('wcollapsed');
+      btn.setAttribute('aria-expanded', now?'false':'true');
+      if(host.id){ if(now) state[host.id]=1; else delete state[host.id]; persist(); }
+    }, true);
   })();
 </script>
 
