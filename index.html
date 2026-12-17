@@ -3314,7 +3314,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
         </div>
       </div>
       <div class="subpanel" data-panel="enc-timeline">
-        <div class="empty-row">Timeline view — encounters plotted over time (197 total).</div>
+        <div class="ctl-scroll"><div class="ctl3"></div></div>
       </div>
       <div class="subpanel" data-panel="enc-loc">
         <div class="panel-body">
@@ -3670,7 +3670,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
 
   /* ===== Clinical Timeline — month columns render ===== */
   (function(){
-    const el=document.getElementById('ctl3'); if(!el) return;
+    const els=document.querySelectorAll('.ctl3'); if(!els.length) return;
     const months=[
       {label:'June', year:'2026', items:[
         {clinic:'Saban Community Clinic', type:'Outpatient', admit:'06/05/2026 09:40 AM (Fri)', discharge:'06/05/2026 10:05 AM (Fri)'},
@@ -3699,6 +3699,8 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     const daysIn=m=> new Date(+m.year, monNum[m.label], 0).getDate();
     const visitTxt=m=> m.items.length? (m.items.length+' visit'+(m.items.length>1?'s':'')) : 'No visits';
     // grey header band: month labels + a day-tick ruler
+    els.forEach(function(el){
+    el.innerHTML='';
     const head=document.createElement('div'); head.className='ctl3-head';
     const periods=document.createElement('div'); periods.className='ctl3-periods'; periods.style.gridTemplateColumns=cols;
     periods.innerHTML=months.map(m=>'<div class="ctl3-period"><div class="ctl3-period-big">'+m.label+'</div><div class="ctl3-period-sub">'+m.year+' · '+visitTxt(m)+'</div></div>').join('');
@@ -3715,6 +3717,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
         '<span class="ctl3-ev-type">'+it.type+'</span></div>').join('')+'</div>';
     }).join('');
     el.appendChild(head); el.appendChild(colsEl);
+    });
   })();
 
   /* ===== Patient-header MRN badge -> dropdown of all MRNs ===== */
