@@ -471,6 +471,9 @@
   .ti-act:hover{ background:var(--gray-200); color:var(--gray-700); }
   .ti-act .svg-ico{ width:13px; height:13px; }
   .ti-act.on{ color:var(--primary); }
+  /* hidden widget: grey the nav label and slashed eye so visibility status reads at a glance */
+  body.nav-editing .toc-item.hidden .ti-label{ color:var(--gray-400); }
+  body.nav-editing .toc-item.hidden .ti-hide{ color:var(--gray-400); }
   .ti-grip{ width:10px; height:16px; margin-left:.05rem; cursor:grab; opacity:.5;
     background:radial-gradient(circle,var(--gray-500) 1px,transparent 1.4px) 0 0/4px 4px; }
   body.nav-editing .toc-cat{ opacity:.6; }
