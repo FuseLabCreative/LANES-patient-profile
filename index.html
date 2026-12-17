@@ -291,6 +291,9 @@
   .ph-crumb{ display:flex; align-items:center; gap:.4rem; font-size:.8rem; font-weight:500; margin:0 0 .1rem; }
   .ph-crumb a{ color:var(--primary); text-decoration:none; cursor:pointer; }
   .ph-crumb a:hover{ text-decoration:underline; }
+  /* Home is the primary way back to the landing page — give it extra emphasis */
+  .ph-crumb .phc-home{ font-weight:700; font-size:.85rem; padding:.05rem .3rem; margin-left:-.3rem; border-radius:.3rem; }
+  .ph-crumb .phc-home:hover{ background:rgba(44,123,229,.1); text-decoration:none; }
   .ph-crumb .phc-sep{ color:var(--gray-400); }
   .ph-crumb .phc-cur{ color:var(--gray-500); font-weight:600; }
   .ph-crumb .phc-alerts, .ph-crumb .phc-sep-alerts{ display:none; }
@@ -2542,8 +2545,6 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     <div class="ph-id">
       <nav class="ph-crumb" id="ph-crumb" aria-label="Breadcrumb">
         <a href="#" class="phc-home" data-go="select">Home</a>
-        <span class="phc-sep phc-sep-alerts">/</span>
-        <a href="#" class="phc-alerts" data-go="alerts">Smart Alerts</a>
         <span class="phc-sep">/</span>
         <span class="phc-cur">Patient profile</span>
       </nav>
@@ -4979,7 +4980,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       const bar=document.createElement('div'); bar.className='le-cardbar';
       bar.innerHTML=
         '<button type="button" class="le-act le-pin"><svg class="svg-ico"><use href="#i-pin"/></svg><span>Pin</span></button>'+
-        '<button type="button" class="le-act le-hide"><svg class="svg-ico"><use href="#i-eye-off"/></svg><span>Hide</span></button>'+
+        '<button type="button" class="le-act le-hide"><svg class="svg-ico"><use href="#i-eye"/></svg><span>Hide</span></button>'+
         '<span class="le-act le-move"><svg class="svg-ico"><use href="#i-move"/></svg><span>Move</span>'+
           '<button type="button" class="le-mv" data-dir="-1" title="Move up"><svg class="svg-ico"><use href="#i-cu"/></svg></button>'+
           '<button type="button" class="le-mv" data-dir="1" title="Move down"><svg class="svg-ico"><use href="#i-cd"/></svg></button>'+
@@ -4993,7 +4994,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       const pinned=sec.classList.contains('wgt-pinned'), hidden=sec.classList.contains('wgt-hidden');
       const pb=bar.querySelector('.le-pin'); pb.classList.toggle('on',pinned); pb.querySelector('span').textContent=pinned?'Pinned':'Pin';
       const hb=bar.querySelector('.le-hide'); hb.classList.toggle('on',hidden); hb.querySelector('span').textContent=hidden?'Show':'Hide';
-      hb.querySelector('use').setAttribute('href', hidden?'#i-eye':'#i-eye-off'); }
+      hb.querySelector('use').setAttribute('href', hidden?'#i-eye-off':'#i-eye'); }
     secs.forEach(makeCardBar);
 
     /* ---- left edit panel (bottom-left) ---- */
@@ -5015,7 +5016,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
           (hidden?'<span class="lp-badge hid">Hidden</span>':'')+
           '<span class="lp-row-acts">'+
             '<button class="lp-act lp-pin'+(pinned?' on':'')+'" type="button" title="'+(pinned?'Unpin':'Pin')+'"><svg class="svg-ico"><use href="#i-pin"/></svg></button>'+
-            '<button class="lp-act lp-hide'+(hidden?' on':'')+'" type="button" title="'+(hidden?'Show':'Hide')+'"><svg class="svg-ico"><use href="#i-'+(hidden?'eye':'eye-off')+'"/></svg></button>'+
+            '<button class="lp-act lp-hide'+(hidden?' on':'')+'" type="button" title="'+(hidden?'Show':'Hide')+'"><svg class="svg-ico"><use href="#i-'+(hidden?'eye-off':'eye')+'"/></svg></button>'+
             '<button class="lp-act lp-up" type="button" title="Move up"><svg class="svg-ico"><use href="#i-cu"/></svg></button>'+
             '<button class="lp-act lp-down" type="button" title="Move down"><svg class="svg-ico"><use href="#i-cd"/></svg></button>'+
           '</span>';
@@ -5063,17 +5064,17 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       if(window.__layoutStateOf && !window.__layoutStateOf(id)) return; // only items backed by a real section
       const acts=document.createElement('span'); acts.className='ti-acts';
       acts.innerHTML='<button type="button" class="ti-act ti-pin" title="Pin to top"><svg class="svg-ico"><use href="#i-pin"/></svg></button>'+
-        '<button type="button" class="ti-act ti-hide" title="Hide"><svg class="svg-ico"><use href="#i-eye-off"/></svg></button>'+
+        '<button type="button" class="ti-act ti-hide" title="Hide"><svg class="svg-ico"><use href="#i-eye"/></svg></button>'+
         '<span class="ti-grip" title="Drag to reorder"></span>';
       const st=window.__layoutStateOf(id)||{};
       item.classList.toggle('pinned',!!st.pinned); item.classList.toggle('hidden',!!st.hidden);
       acts.querySelector('.ti-pin').classList.toggle('on',!!st.pinned);
-      if(st.hidden) acts.querySelector('.ti-hide use').setAttribute('href','#i-eye');
+      if(st.hidden) acts.querySelector('.ti-hide use').setAttribute('href','#i-eye-off');
       acts.querySelector('.ti-pin').addEventListener('click',e=>{ e.stopPropagation(); e.preventDefault();
         const pinned=window.__layoutTogglePin(id); item.classList.toggle('pinned',!!pinned); e.currentTarget.classList.toggle('on',!!pinned); });
       acts.querySelector('.ti-hide').addEventListener('click',e=>{ e.stopPropagation(); e.preventDefault();
         const hidden=window.__layoutToggleHide(id); item.classList.toggle('hidden',!!hidden);
-        e.currentTarget.querySelector('use').setAttribute('href', hidden?'#i-eye':'#i-eye-off');
+        e.currentTarget.querySelector('use').setAttribute('href', hidden?'#i-eye-off':'#i-eye');
         e.currentTarget.title = hidden?'Show':'Hide'; });
       item.appendChild(acts); item._acts=acts; }
     function setItemsDraggable(on){ toc.querySelectorAll('.toc-item').forEach(it=>{ if(on){ ensureActs(it); it.setAttribute('draggable','true'); } else it.removeAttribute('draggable'); }); }
