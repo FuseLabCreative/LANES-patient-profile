@@ -2855,8 +2855,8 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
           <span class="kv-name">Maria Sanchez</span>
           <div class="kv-namelinks">
             <a href="#" data-hx="name">Name history / Alias</a>
-            <a href="#" data-pid-jump>Patient ID</a>
-            <a href="#" data-aff-jump>Affiliations</a>
+            <a href="#" data-hx="patientid">Patient ID</a>
+            <a href="#" data-hx="affiliations">Affiliations</a>
           </div>
         </dd>
         <dt>Phone</dt><dd>
@@ -4775,6 +4775,15 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
         ['Network Medical Management','lanes-NMM001','90900011','03/02/2024'] ] },
       contacts:{ title:'Related Person Emergency Contacts', nav:'Emergency contacts', tools:false, cols:['Family Name','Given Name','Relationship','Phone'], rows:[
         ['Sanchez','Luis','Brother','(213) 555-0191'], ['Ramirez','Elena','Mother','(213) 555-0164'] ] },
+      patientid:{ title:'Patient Identifiers', nav:'Patient IDs', tools:false, cols:['Identifier','Source','Type','Date'], rows:[
+        ['00482915','Ronald Reagan UCLA Medical Center','MRN','11/18/2024'],
+        ['A1123398','LAC + USC Medical Center','MRN','10/02/2024'],
+        ['SCC-55012','Saban Community Clinic','MRN','09/14/2024'],
+        ['0049821','Cedars-Sinai Medical Center','MRN','05/13/2024'] ] },
+      affiliations:{ title:'Affiliations', nav:'Affiliations', tools:false, cols:['Affiliation','Type','Status','Effective Date'], rows:[
+        ['LA Care Health Plan','Health Plan','Active','10/02/2024'],
+        ['Health Net','Health Plan','Active','07/21/2024'],
+        ['Bella Vista IPA','IPA','Active','09/14/2024'] ] },
       encounters:{ title:'All Encounters', tools:true, total:197, cols:['Date','Visit Type','Location','End Date','Source'], rows:[
         ['02/05/2024','Outpatient','Memorial Hospital of Gardena','02/05/2024',S.ucla],
         ['02/03/2024','Emergency','LAC + USC Medical Center','02/04/2024',S.lac],
@@ -4885,13 +4894,6 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       const tog=e.target.closest('.pid-toggle');
       if(tog){ e.preventDefault(); const dd=tog.closest('dd'); const ex=[...dd.querySelectorAll('.pid-extra')]; const show=ex[0] && ex[0].hidden;
         ex.forEach(x=>x.hidden=!show); tog.textContent = show ? 'Show fewer identifiers' : 'Show all 4 identifiers'; return; }
-      const jump=e.target.closest('[data-pid-jump],[data-aff-jump]');
-      if(jump){ e.preventDefault(); const sel = jump.hasAttribute('data-pid-jump') ? '#demo-pids' : '#demo-aff';
-        const card=jump.closest('.info-card'); const dt=card&&card.querySelector(sel); if(!dt) return;
-        if(jump.hasAttribute('data-pid-jump')){ const t=card.querySelector('.pid-toggle'); const ex=card.querySelector('.pid-extra'); if(t&&ex&&ex.hidden) t.click(); }
-        dt.scrollIntoView({behavior:'smooth',block:'nearest'});
-        dt.classList.remove('kv-flash'); void dt.offsetWidth; dt.classList.add('kv-flash');
-      }
     });
 
     // spans (not buttons) so they're valid inside the V2 plate's <button> bar
