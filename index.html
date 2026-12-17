@@ -16,6 +16,8 @@
     --success:#00d27a; --info:#27bcfd; --warning:#f5803e; --danger:#e63757;
     --gray-100:#f9fafd; --gray-200:#edf2f9; --gray-300:#d8e2ef; --gray-400:#b6c1d2;
     --gray-500:#636e83; --gray-600:#586475; --gray-700:#5e6e82; --gray-800:#4d5969; --gray-900:#000000;
+    /* two text colours: primary (near-black) and a single, readable secondary grey */
+    --text-primary:#000000; --text-secondary:#586475;
     --body-bg:#edf2f9; --card-shadow:0 6px 20px rgba(18,38,63,.11);
     --radius:0.5rem;
     /* chart palette */
@@ -655,6 +657,9 @@
     padding:.25rem 1.9rem .25rem .55rem; font-size:0.875rem; color:var(--gray-700); background:#fff; }
   .date-field input:focus{ outline:none; border-color:#9bbdf0; box-shadow:0 0 0 .18rem rgba(44,123,229,.18); }
   .date-field .cal{ position:absolute; right:.5rem; color:var(--gray-500); font-size:.9rem; pointer-events:none; display:flex; }
+  /* placeholders use the readable secondary grey (not the washed browser default) so labels like "Start date" stay legible */
+  input::placeholder, textarea::placeholder{ color:var(--text-secondary); opacity:1; }
+  input::-webkit-input-placeholder{ color:var(--text-secondary); }
 
   .hbtn{ width:34px; height:34px; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
     border:1px solid var(--gray-300); background:#fff; color:var(--gray-700); border-radius:.375rem; cursor:pointer; font-size:1rem; padding:0; }
@@ -834,7 +839,7 @@
   .mrn-menu[hidden]{ display:none; }
   .mrn-menu-head{ display:flex; justify-content:space-between; gap:1rem; align-items:baseline;
     font-size:.68rem; font-weight:700; letter-spacing:.04em; color:var(--gray-500); padding:.25rem .5rem .5rem; }
-  .mrn-menu-sub{ font-weight:500; text-transform:none; letter-spacing:normal; color:var(--gray-400); }
+  .mrn-menu-sub{ font-weight:500; text-transform:none; letter-spacing:normal; color:var(--text-secondary); }
   .mrn-menu-list{ display:flex; flex-direction:column; }
   .mrn-menu-row{ display:flex; flex-direction:column; gap:.05rem; padding:.42rem .5rem; border-radius:.4rem; }
   .mrn-menu-row:hover{ background:var(--gray-100); }
@@ -928,7 +933,7 @@
   .ctl3-ev-row b{ font-weight:500; color:var(--gray-700); }
   .ctl3-ev-type{ display:inline-block; margin-top:.3rem; font-size:.66rem; font-weight:600; letter-spacing:.02em;
     color:var(--primary); background:rgba(44,123,229,.1); border-radius:999px; padding:.08rem .5rem; }
-  .ctl3-empty{ font-size:.78rem; color:var(--gray-400); }
+  .ctl3-empty{ font-size:.78rem; color:var(--text-secondary); }
 
   /* ===== Empty state ===== */
   .panel-empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
@@ -1019,7 +1024,7 @@
   body.v2 .patient-search input{ background:rgba(255,255,255,.28); border:1px solid transparent; color:#0b3b66; height:36px; padding-left:2.15rem;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%230b3b66'%3E%3Cpath d='M11.74 10.34a6.5 6.5 0 1 0-1.4 1.4l3.85 3.85a1 1 0 0 0 1.42-1.42l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E");
     background-repeat:no-repeat; background-position:.7rem center; background-size:15px; }
-  body.v2 .patient-search input::placeholder{ color:rgba(11,59,102,.55); }
+  body.v2 .patient-search input::placeholder{ color:var(--text-secondary); opacity:1; }
   body.v2 .patient-search input:focus{ border-color:rgba(255,255,255,.6); box-shadow:0 0 0 .14rem rgba(255,255,255,.25); }
   body.v2 .scope-dd-btn{ height:36px; background:rgba(255,255,255,.28); color:#0b3b66; }
   body.v2 .scope-dd-chev{ color:#0b3b66; }
