@@ -2078,6 +2078,8 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
 .pf-or{ display:flex; align-items:center; gap:.7rem; margin:1.3rem 0 1.1rem; color:var(--gray-500); font-size:.72rem; font-weight:700; letter-spacing:.05em; }
 .pf-or::before, .pf-or::after{ content:''; flex:1 1 auto; height:1px; background:var(--gray-200); }
 .pf-grid2:last-child{ margin-bottom:0; }
+/* stacked fields in a pane (e.g. MRN tab: Organization + MRN) get the same gap as grid rows */
+.pf-pane > .pf-field + .pf-field{ margin-top:1.1rem; }
 @media(max-width:620px){ .pf-grid2{ grid-template-columns:1fr; } }
 .pf-field{ display:flex; flex-direction:column; gap:.4rem; min-width:0; }
 .pf-field > label{ font-size:.82rem; font-weight:600; color:var(--gray-700); }
