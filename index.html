@@ -1913,6 +1913,16 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
 .qn-card:hover{ border-color:var(--primary); background:rgba(44,123,229,.04); box-shadow:none; transform:translateY(-1px); }
 .qn-card:hover .qn-ico{ background:var(--primary); color:#fff; }
 .qn-card .qn-arrow{ margin-left:auto; }
+/* landing: keep the quick-access row aligned to the form column as the card expands */
+.landing-stack{ width:fit-content; max-width:100%; margin:0 auto; }
+.quick-nav{ max-width:532px; width:100%; margin:1.4rem 0 0; }
+.quick-nav-label{ display:block; font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text-secondary); margin:0 0 .7rem; }
+.quick-nav-cards{ grid-template-columns:1fr; gap:.6rem; }
+.qn-card{ border:1px solid var(--gray-200); padding:1rem 1.15rem; border-radius:10px; align-items:center; }
+.qn-card:hover{ border-color:var(--primary); background:rgba(44,123,229,.035); transform:none; }
+.qn-card .qn-text{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; }
+.qn-card .qn-title{ flex:none; font-size:1rem; font-weight:700; color:var(--gray-900); line-height:1.25; }
+.qn-card .qn-sub{ display:block; font-size:.82rem; font-weight:400; color:var(--text-secondary); margin-top:.1rem; }
 /* hover tooltip reveals the description instead of crowding the box */
 .qn-card[data-tip]::after{ content:attr(data-tip); position:absolute; left:50%; bottom:calc(100% + 8px); transform:translateX(-50%);
   background:var(--gray-900); color:#fff; font-size:.78rem; font-weight:500; white-space:nowrap; padding:.4rem .6rem; border-radius:.4rem;
@@ -2330,6 +2340,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
   </div>
   <div class="cs-wrap">
     <div class="cs-scroll">
+      <div class="landing-stack">
       <div class="pf-combo" id="pf-combo">
       <form class="pf-form" id="pf-form" autocomplete="off">
         <div class="pf-seg" role="tablist" aria-label="Search mode">
@@ -2390,18 +2401,20 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       <div class="pf-results" id="pf-results"></div>
       </div>
       <div class="quick-nav">
+        <div class="quick-nav-label">Quick access</div>
         <div class="quick-nav-cards">
-          <button type="button" class="qn-card" id="qn-alerts" data-tip="Real-time encounter notifications">
+          <button type="button" class="qn-card" id="qn-alerts">
             <span class="qn-ico"><svg class="svg-ico"><use href="#i-pulse"/></svg></span>
-            <span class="qn-title">Smart Alerts</span>
+            <span class="qn-text"><span class="qn-title">Smart Alerts</span><span class="qn-sub">Real-time encounter notifications</span></span>
             <svg class="svg-ico qn-arrow"><use href="#i-cl"/></svg>
           </button>
-          <button type="button" class="qn-card" id="qn-audit" data-tip="Usage insights">
+          <button type="button" class="qn-card" id="qn-audit">
             <span class="qn-ico"><svg class="svg-ico"><use href="#i-file"/></svg></span>
-            <span class="qn-title">Audit Reports</span>
+            <span class="qn-text"><span class="qn-title">Audit Reports</span><span class="qn-sub">Access &amp; usage insights</span></span>
             <svg class="svg-ico qn-arrow"><use href="#i-cl"/></svg>
           </button>
         </div>
+      </div>
       </div>
     </div>
   </div>
