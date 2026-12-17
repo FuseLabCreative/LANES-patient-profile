@@ -3894,13 +3894,8 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       h+='</div>';
       if(meta.sub && !isNew) h+='<div class="ti-sub">'+meta.sub+'</div>';
       d.innerHTML=h; return d; };
-    // Overview summary cards: their own group, shown only in edit mode (no category label)
-    const ovG = groups.find(g=>g.id==='cat-overview');
-    if(ovG){
-      const ovSub=document.createElement('div'); ovSub.className='toc-sub toc-overview';
-      ovG.items.forEach(([id,l,meta])=>ovSub.appendChild(mkItem(id,l,meta)));
-      toc.appendChild(ovSub);
-    }
+    // Overview summary cards (Demographics, Encounters insights, Most recent
+    // encounters, Re-admissions) are intentionally not listed in the edit-mode nav.
     // Everything else: one flat, uncategorised list — freely reorderable, no categories to manage
     const flatSub=document.createElement('div'); flatSub.className='toc-sub';
     groups.filter(g=>g.id!=='cat-overview').forEach(g=>{
