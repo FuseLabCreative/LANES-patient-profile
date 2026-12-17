@@ -438,6 +438,11 @@
   .toc-sub + .toc-sub{ margin-top:.25rem; }
   .toc-sub .toc-item{ position:relative; }
   .toc-sub .toc-item.active::before{ content:''; position:absolute; left:calc(-.2rem - 1px); top:.38rem; bottom:.38rem; width:2px; background:var(--primary); }
+  /* widget tab quick-access sub-items (e.g. Encounters -> Timeline / By Location / Readmissions) */
+  .toc-subitems{ display:flex; flex-direction:column; gap:.05rem; margin:.1rem 0 .35rem 1rem; border-left:1px solid var(--gray-300); padding-left:.45rem; }
+  .toc-subitem{ display:block; font-size:.82rem; color:var(--gray-600); text-decoration:none; padding:.3rem .55rem; border-radius:6px; white-space:nowrap; }
+  .toc-subitem:hover{ background:var(--gray-100); color:var(--gray-900); }
+  .toc-subitem.active{ color:var(--primary); font-weight:600; }
   /* Edit-layout switch at the bottom of the sidebar */
   .toc-editswitch{ display:none; }
   body.nav-sidebar .toc-editswitch, body.nav-synopsis .toc-editswitch{ display:flex; align-items:center; justify-content:flex-start; gap:.55rem; width:100%;
@@ -3278,8 +3283,10 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
         </div>
       </div>
       <div class="subtabs" data-tabs="enc">
-        <button class="subtab active" data-tab="enc-list">List</button>
+        <button class="subtab active" data-tab="enc-list">Encounters</button>
         <button class="subtab" data-tab="enc-timeline">Timeline</button>
+        <button class="subtab" data-tab="enc-loc">By Location</button>
+        <button class="subtab" data-tab="enc-readm">Readmissions</button>
       </div>
       <div class="subpanel active" data-panel="enc-list">
         <div class="panel-body">
@@ -3308,6 +3315,31 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       </div>
       <div class="subpanel" data-panel="enc-timeline">
         <div class="empty-row">Timeline view — encounters plotted over time (197 total).</div>
+      </div>
+      <div class="subpanel" data-panel="enc-loc">
+        <div class="panel-body">
+          <div class="chart-title">Encounters by location — last 6 months</div>
+          <div class="chart-legend">
+            <span><i class="sw-emergency"></i>Emergency</span>
+            <span><i class="sw-inpatient"></i>Inpatient</span>
+            <span><i class="sw-outpatient"></i>Outpatient</span>
+          </div>
+          <div class="chart-grid" id="loc-chart"></div>
+        </div>
+      </div>
+      <div class="subpanel" data-panel="enc-readm">
+        <div class="table-scroll-sm">
+          <table class="lanes-table">
+            <thead><tr><th>Discharge date</th><th>Discharge location</th><th>Re-admit date</th><th>Re-admit location</th><th>Length of stay</th></tr></thead>
+            <tbody>
+              <tr><td>01/03/2024</td><td>Olive View-UCLA Medical Center</td><td>01/30/2024</td><td class="muted">Not recorded</td><td>27 days</td></tr>
+              <tr><td>01/02/2024</td><td>Olive View-UCLA Medical Center</td><td>01/30/2024</td><td class="muted">Not recorded</td><td>28 days</td></tr>
+              <tr><td>12/11/2023</td><td>Olive View-UCLA Medical Center</td><td>12/12/2023</td><td class="muted">Not recorded</td><td>1 day</td></tr>
+              <tr><td>11/21/2023</td><td>Community Hospital of Huntington Park</td><td>12/12/2023</td><td class="muted">Not recorded</td><td>21 days</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">4 readmissions</div>
       </div>
     </section>
 
@@ -3341,30 +3373,6 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       <div class="table-footer">9 total</div>
     </section>
 
-    <!-- ===== Encounters by location (chart) ===== -->
-    <section class="panel">
-      <div class="panel-header">
-        <h6 class="panel-title">Encounters by location</h6>
-        <div class="header-tools">
-          <div class="kebab-wrap">
-            <button class="hbtn kebab-btn" title="More actions"><svg class="svg-ico"><use href="#i-dots"/></svg></button>
-            <div class="kebab-menu">
-              <button class="kebab-item"><svg class="svg-ico"><use href="#i-fullscreen"/></svg> Full Screen</button>
-              <button class="kebab-item"><svg class="svg-ico"><use href="#i-printer"/></svg> Print</button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="panel-body">
-        <div class="chart-title">Encounters by location — last 6 months</div>
-        <div class="chart-legend">
-          <span><i class="sw-emergency"></i>Emergency</span>
-          <span><i class="sw-inpatient"></i>Inpatient</span>
-          <span><i class="sw-outpatient"></i>Outpatient</span>
-        </div>
-        <div class="chart-grid" id="loc-chart"></div>
-      </div>
-    </section>
 
     <!-- ===== Consent by source ===== -->
     <section class="panel">
@@ -3754,7 +3762,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
   /* ===== Layout grouping + 2-level left navigation + scroll-spy ===== */
   (function(){
     const grid = document.querySelector('.main-grid');
-    const orderIds = ['sec-documents','sec-labs','sec-medications','sec-allergies','sec-problems','sec-vitals','sec-encounters','sec-social','sec-loc','sec-consent','sec-procedures'];
+    const orderIds = ['sec-documents','sec-labs','sec-medications','sec-allergies','sec-problems','sec-vitals','sec-encounters','sec-social','sec-consent','sec-procedures'];
     Array.from(grid.querySelectorAll(':scope > section')).forEach((s,i)=>{ if(orderIds[i]) s.id=orderIds[i]; });
 
     // ids on the overview info-cards
@@ -3809,7 +3817,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       { id:'cat-clinical', label:'Clinical', heading:true,
         items:[['sec-problems','Problems',{c:241, sub:'1 new'}],['sec-allergies','Allergies',{c:10, alert:true, sub:'Sources disagree'}],['sec-medications','Medications',{c:62}],['sec-labs','Labs',{c:38, sub:'9 new'}],['sec-vitals','Vitals',{c:318}],['sec-immun','Immunizations',{}]] },
       { id:'cat-encdocs', label:'Records', heading:true,
-        items:[['sec-encounters','Encounters',{c:197}],['sec-loc','By location',{c:12}],['sec-documents','Documents',{c:34, sub:'2 new'}],['sec-procedures','Ordered Procedures',{c:14}],['sec-referrals','Specialty Referrals',{c:12, sub:'1 new'}],['sec-sdl','Service delivery',{editOnly:true}],['sec-timeline','Clinical timeline',{editOnly:true}]] },
+        items:[['sec-encounters','Encounters',{c:197, subs:[['enc-timeline','Timeline'],['enc-loc','By Location'],['enc-readm','Readmissions']]}],['sec-documents','Documents',{c:34, sub:'2 new'}],['sec-procedures','Ordered Procedures',{c:14}],['sec-referrals','Specialty Referrals',{c:12, sub:'1 new'}],['sec-sdl','Service delivery',{editOnly:true}],['sec-timeline','Clinical timeline',{editOnly:true}]] },
       { id:'cat-social', label:'Social & consent', heading:true,
         items:[['sec-social','Social history',{c:9}],['sec-consent','Consent',{c:30}]] },
     ];
@@ -3890,7 +3898,16 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     // Everything else: one flat, uncategorised list — freely reorderable, no categories to manage
     const flatSub=document.createElement('div'); flatSub.className='toc-sub';
     groups.filter(g=>g.id!=='cat-overview').forEach(g=>{
-      g.items.forEach(([id,l,meta])=>flatSub.appendChild(mkItem(id,l,meta)));
+      g.items.forEach(([id,l,meta])=>{
+        const item=mkItem(id,l,meta); flatSub.appendChild(item);
+        if(meta && meta.subs && meta.subs.length){
+          item.classList.add('has-subs');
+          const wrap=document.createElement('div'); wrap.className='toc-subitems';
+          meta.subs.forEach(([tab,lbl])=>{ const s=document.createElement('a'); s.className='toc-subitem'; s.href='#';
+            s.dataset.parent=id; s.dataset.subtab=tab; s.textContent=lbl; wrap.appendChild(s); });
+          flatSub.appendChild(wrap);
+        }
+      });
     });
     toc.appendChild(flatSub);
 
@@ -3899,6 +3916,12 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     const goTo=id=>{ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); };
     const setActive=id=>{ toc.querySelectorAll('.toc-item').forEach(x=>x.classList.toggle('active', x.dataset.target===id)); };
     toc.addEventListener('click', e=>{
+      const sub=e.target.closest('.toc-subitem');
+      if(sub){ e.preventDefault(); const sec=document.getElementById(sub.dataset.parent);
+        if(sec){ sec.classList.remove('wcollapsed'); sec.scrollIntoView({behavior:'smooth',block:'start'});
+          const bar=sec.querySelector('.subtabs'); const t=bar&&bar.querySelector('.subtab[data-tab="'+sub.dataset.subtab+'"]'); if(t) t.click(); }
+        toc.querySelectorAll('.toc-subitem').forEach(x=>x.classList.toggle('active', x===sub));
+        setActive(sub.dataset.parent); return; }
       const it=e.target.closest('.toc-item'); if(it){ goTo(it.dataset.target); setActive(it.dataset.target); return; }
       const cat=e.target.closest('.toc-cat'); if(cat) goTo(cat.dataset.target);
     });
