@@ -1215,6 +1215,8 @@
   .wcollapse .svg-ico{ width:18px; height:18px; transition:transform .2s ease; }
   section.panel.wcollapsed .wcollapse .svg-ico, .info-card.wcollapsed .wcollapse .svg-ico{ transform:rotate(-90deg); }
   section.panel.wcollapsed > :not(.panel-header){ display:none !important; }
+  /* collapsed: show only the chevron + title, hide the header actions on the right */
+  section.panel.wcollapsed .panel-header .header-tools{ display:none !important; }
   .info-card.wcollapsed > :not(.ic-head){ display:none !important; }
   .info-card .ic-head .wcollapse{ width:26px; height:26px; }
   body.v2 .lanes-table th, body.v2 .lanes-table td{ padding-left:1.75rem; padding-right:1.75rem; }
@@ -3032,13 +3034,8 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
         <div class="header-tools">
           <span class="date-field"><input type="text" value="02/12/2021"><span class="cal"><svg class="svg-ico"><use href="#i-calendar"/></svg></span></span>
           <span class="date-field"><input type="text" value="02/13/2024"><span class="cal"><svg class="svg-ico"><use href="#i-calendar"/></svg></span></span>
-          <div class="kebab-wrap">
-            <button class="hbtn kebab-btn" title="More actions"><svg class="svg-ico"><use href="#i-dots"/></svg></button>
-            <div class="kebab-menu">
-              <button class="kebab-item"><svg class="svg-ico"><use href="#i-fullscreen"/></svg> Full Screen</button>
-              <button class="kebab-item"><svg class="svg-ico"><use href="#i-printer"/></svg> Print</button>
-            </div>
-          </div>
+          <button type="button" class="hbtn sec-expand" id="labs-fs" title="Open full page"><svg class="svg-ico"><use href="#i-fullscreen"/></svg></button>
+          <button type="button" class="hbtn print-btn" title="Print" data-print=""><svg class="svg-ico"><use href="#i-printer"/></svg></button>
         </div>
       </div>
       <div class="panel-body">
@@ -3590,6 +3587,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       const header=panel.querySelector('.panel-header'); if(!header) return;
       let tools=header.querySelector('.header-tools');
       if(!tools){ tools=document.createElement('div'); tools.className='header-tools'; header.appendChild(tools); }
+      if(tools.querySelector('[data-print]')) return;   // already has a direct Print button, no kebab needed
       let wrap=tools.querySelector('.kebab-wrap');
       if(!wrap){ wrap=document.createElement('div'); wrap.className='kebab-wrap';
         wrap.innerHTML='<button class="hbtn kebab-btn" title="More actions"><svg class="svg-ico"><use href="#i-dots"/></svg></button><div class="kebab-menu"></div>'; tools.appendChild(wrap); }
@@ -5104,7 +5102,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       let fpState=null;
       function openFull(panel){
         const title=panel.querySelector('.panel-title');
-        const host=panel.querySelector('.table-scroll')||(panel.querySelector('table.lanes-table')||{}).parentElement;
+        const host=panel.querySelector('.table-scroll')||panel.querySelector('.labs-split')||(panel.querySelector('table.lanes-table')||{}).parentElement;
         const filters=panel.querySelector('.filters');
         const pager=panel.querySelector('.lanes-pagination'); const footer=panel.querySelector('.table-footer'); const note=panel.querySelector('.table-note');
         const ph=[];
@@ -5446,6 +5444,10 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     const notesBtn=document.getElementById('ph-notes-btn'); if(notesBtn) notesBtn.addEventListener('click',open);
     updateBadge();
   })();
+
+  /* Labs full-screen button (master-detail layout isn't auto-wired like table panels) */
+  (function(){ const b=document.getElementById('labs-fs'); if(!b) return;
+    b.addEventListener('click', ()=>{ const p=b.closest('.panel'); if(p && window.__openFull) window.__openFull(p); }); })();
 
   /* ===== Collapsible widgets: chevron on each widget header; title stays visible ===== */
   (function(){
