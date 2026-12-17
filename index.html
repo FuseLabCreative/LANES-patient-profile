@@ -1914,8 +1914,8 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
 .qn-card:hover .qn-ico{ background:var(--primary); color:#fff; }
 .qn-card .qn-arrow{ margin-left:auto; }
 /* landing: keep the quick-access row aligned to the form column as the card expands */
-.landing-stack{ width:fit-content; max-width:100%; margin:0 auto; }
-.quick-nav{ max-width:532px; width:100%; margin:1.4rem 0 0; }
+/* quick-access now lives inside the form column, below Clear all, with a divider */
+.quick-nav{ max-width:none; width:100%; margin:1.5rem 0 0; padding-top:1.5rem; border-top:1px solid var(--gray-200); }
 .quick-nav-label{ display:block; font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text-secondary); margin:0 0 .7rem; }
 .quick-nav-cards{ grid-template-columns:1fr; gap:.6rem; }
 .qn-card{ border:1px solid var(--gray-200); padding:1rem 1.15rem; border-radius:10px; align-items:center; }
@@ -2340,7 +2340,6 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
   </div>
   <div class="cs-wrap">
     <div class="cs-scroll">
-      <div class="landing-stack">
       <div class="pf-combo" id="pf-combo">
       <form class="pf-form" id="pf-form" autocomplete="off">
         <div class="pf-seg" role="tablist" aria-label="Search mode">
@@ -2397,24 +2396,23 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
           <button type="button" class="btn-primary" id="pf-submit">Search</button>
           <button type="button" class="pf-clear" id="pf-clear">Clear all</button>
         </div>
+        <div class="quick-nav">
+          <div class="quick-nav-label">Quick access</div>
+          <div class="quick-nav-cards">
+            <button type="button" class="qn-card" id="qn-alerts">
+              <span class="qn-ico"><svg class="svg-ico"><use href="#i-pulse"/></svg></span>
+              <span class="qn-text"><span class="qn-title">Smart Alerts</span><span class="qn-sub">Real-time encounter notifications</span></span>
+              <svg class="svg-ico qn-arrow"><use href="#i-cl"/></svg>
+            </button>
+            <button type="button" class="qn-card" id="qn-audit">
+              <span class="qn-ico"><svg class="svg-ico"><use href="#i-file"/></svg></span>
+              <span class="qn-text"><span class="qn-title">Audit Reports</span><span class="qn-sub">Access &amp; usage insights</span></span>
+              <svg class="svg-ico qn-arrow"><use href="#i-cl"/></svg>
+            </button>
+          </div>
+        </div>
       </form>
       <div class="pf-results" id="pf-results"></div>
-      </div>
-      <div class="quick-nav">
-        <div class="quick-nav-label">Quick access</div>
-        <div class="quick-nav-cards">
-          <button type="button" class="qn-card" id="qn-alerts">
-            <span class="qn-ico"><svg class="svg-ico"><use href="#i-pulse"/></svg></span>
-            <span class="qn-text"><span class="qn-title">Smart Alerts</span><span class="qn-sub">Real-time encounter notifications</span></span>
-            <svg class="svg-ico qn-arrow"><use href="#i-cl"/></svg>
-          </button>
-          <button type="button" class="qn-card" id="qn-audit">
-            <span class="qn-ico"><svg class="svg-ico"><use href="#i-file"/></svg></span>
-            <span class="qn-text"><span class="qn-title">Audit Reports</span><span class="qn-sub">Access &amp; usage insights</span></span>
-            <svg class="svg-ico qn-arrow"><use href="#i-cl"/></svg>
-          </button>
-        </div>
-      </div>
       </div>
     </div>
   </div>
