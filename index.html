@@ -1886,6 +1886,48 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
 .qn-card.qn-soon:hover{ border-color:var(--gray-200); box-shadow:var(--card-shadow); }
 .qn-card.qn-soon .qn-ico{ background:var(--gray-100); color:var(--gray-400); }
 .qn-card.qn-soon .qn-title{ color:var(--gray-600); }
+
+/* ---- prominent, colour-coded portal action boxes (Smart Alerts / Audit Reports) ---- */
+.quick-nav-cards{ gap:1rem; }
+.qn-card.qn-alerts-card, .qn-card.qn-audit-card{
+  position:relative; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  gap:.7rem; padding:1.5rem 1rem; border:1px solid transparent; border-radius:.75rem; min-height:132px;
+  box-shadow:0 1px 3px rgba(18,38,63,.08); overflow:visible; }
+.qn-card.qn-alerts-card{ background:rgba(44,123,229,.09); }
+.qn-card.qn-audit-card{ background:rgba(11,143,120,.10); }
+.qn-card.qn-alerts-card:hover{ background:rgba(44,123,229,.15); border-color:var(--primary); box-shadow:0 8px 22px rgba(44,123,229,.18); }
+.qn-card.qn-audit-card:hover{ background:rgba(11,143,120,.17); border-color:#0b8f78; box-shadow:0 8px 22px rgba(11,143,120,.18); }
+.qn-card.qn-alerts-card .qn-ico, .qn-card.qn-audit-card .qn-ico{ width:48px; height:48px; border-radius:.65rem; }
+.qn-card.qn-alerts-card .qn-ico{ background:var(--primary); color:#fff; }
+.qn-card.qn-audit-card .qn-ico{ background:#0b8f78; color:#fff; }
+.qn-card.qn-alerts-card .qn-ico .svg-ico, .qn-card.qn-audit-card .qn-ico .svg-ico{ width:24px; height:24px; }
+.qn-card.qn-alerts-card .qn-title, .qn-card.qn-audit-card .qn-title{ font-size:1.05rem; font-weight:700; color:var(--gray-900); }
+/* hover tooltip reveals the description instead of crowding the box */
+.qn-card[data-tip]::after{ content:attr(data-tip); position:absolute; left:50%; bottom:calc(100% + 8px); transform:translateX(-50%);
+  background:var(--gray-900); color:#fff; font-size:.78rem; font-weight:500; white-space:nowrap; padding:.4rem .6rem; border-radius:.4rem;
+  opacity:0; visibility:hidden; transition:opacity .14s, visibility .14s; pointer-events:none; z-index:20; box-shadow:0 6px 18px rgba(18,38,63,.22); }
+.qn-card[data-tip]::before{ content:''; position:absolute; left:50%; bottom:calc(100% + 2px); transform:translateX(-50%);
+  border:5px solid transparent; border-top-color:var(--gray-900); opacity:0; visibility:hidden; transition:opacity .14s, visibility .14s; z-index:20; }
+.qn-card[data-tip]:hover::after, .qn-card[data-tip]:hover::before,
+.qn-card[data-tip]:focus-visible::after, .qn-card[data-tip]:focus-visible::before{ opacity:1; visibility:visible; }
+
+/* ---- MRN hint note ---- */
+.pf-hint{ margin:.9rem 0 0; font-size:.8rem; line-height:1.45; color:var(--gray-600); }
+
+/* ---- inline patient search results (appear directly below the search box) ---- */
+.pf-results{ max-width:600px; margin:1rem auto 0; background:#fff; border:1px solid var(--gray-200); border-radius:.65rem; box-shadow:var(--card-shadow); overflow:hidden; }
+.pf-res-head{ font-size:.8rem; font-weight:600; color:var(--gray-600); padding:.7rem .95rem; border-bottom:1px solid var(--gray-200); background:var(--gray-100); }
+.pf-res-list{ list-style:none; margin:0; padding:0; }
+.pf-res-item{ display:flex; align-items:center; gap:.75rem; width:100%; text-align:left; font-family:inherit; background:none; border:none; border-bottom:1px solid var(--gray-200); padding:.7rem .95rem; cursor:pointer; transition:background .12s; }
+.pf-res-list li:last-child .pf-res-item{ border-bottom:none; }
+.pf-res-item:hover{ background:rgba(44,123,229,.06); }
+.pf-res-ava{ flex:none; width:36px; height:36px; border-radius:50%; background:rgba(44,123,229,.12); color:var(--primary); font-size:.8rem; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
+.pf-res-main{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; }
+.pf-res-name{ font-size:.92rem; font-weight:600; color:var(--gray-900); }
+.pf-res-meta{ font-size:.8rem; color:var(--gray-600); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pf-res-arrow{ flex:none; width:15px; height:15px; color:var(--gray-400); transform:rotate(180deg); }
+.pf-res-item:hover .pf-res-arrow{ color:var(--primary); }
+.pf-res-empty{ padding:1.1rem .95rem; font-size:.88rem; color:var(--gray-600); }
 .qn-soon-tag{ flex:none; font-size:.68rem; font-weight:700; letter-spacing:.03em; color:var(--gray-500); background:var(--gray-100); border-radius:1rem; padding:.14rem .55rem; }
 .audit-outcome{ display:inline-flex; align-items:center; font-size:.8rem; font-weight:600; border-radius:1rem; padding:.12rem .6rem; }
 .audit-outcome.ok{ color:#1a7f5a; background:rgba(26,127,90,.12); }
@@ -2195,31 +2237,30 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     <div class="cs-scroll">
       <form class="pf-form" id="pf-form" autocomplete="off">
         <div class="pf-seg" role="tablist" aria-label="Search mode">
-          <button type="button" class="pf-seg-btn active" data-pane="patient" role="tab">Patient search</button>
-          <button type="button" class="pf-seg-btn" data-pane="institution" role="tab">Clinical institution</button>
+          <button type="button" class="pf-seg-btn active" data-pane="demographics" role="tab">Demographics</button>
+          <button type="button" class="pf-seg-btn" data-pane="mrn" role="tab">MRN</button>
           <button type="button" class="pf-seg-btn" data-pane="wic" role="tab">WIC</button>
         </div>
         <div class="pf-panes">
-          <section class="pf-pane active" data-pane="patient">
-            <div class="pf-exgroup" id="pf-name-group">
-              <div class="pf-grid2">
-                <div class="pf-field"><label for="pf-first">First name</label><input type="text" id="pf-first" class="pf-input" placeholder="e.g. Maria"></div>
-                <div class="pf-field"><label for="pf-last">Last name</label><input type="text" id="pf-last" class="pf-input" placeholder="e.g. Sanchez"></div>
-              </div>
-              <div class="pf-field">
-                <label for="pf-dob-input">Date of birth</label>
-                <span class="date-field pf-datefield" id="pf-dob">
-                  <input type="text" id="pf-dob-input" placeholder="mm/dd/yyyy" readonly autocomplete="off">
-                  <span class="cal"><svg class="svg-ico"><use href="#i-calendar"/></svg></span>
-                </span>
-              </div>
+          <section class="pf-pane active" data-pane="demographics">
+            <div class="pf-grid2">
+              <div class="pf-field"><label for="pf-first">First name</label><input type="text" id="pf-first" class="pf-input" placeholder="e.g. Maria"></div>
+              <div class="pf-field"><label for="pf-last">Last name</label><input type="text" id="pf-last" class="pf-input" placeholder="e.g. Sanchez"></div>
             </div>
-            <div class="pf-or"><span>or</span></div>
-            <div class="pf-exgroup" id="pf-mrn-group">
-              <div class="pf-field"><label for="pf-mrn">MRN</label><input type="text" id="pf-mrn" class="pf-input" placeholder="e.g. 00482915"></div>
+            <div class="pf-field">
+              <label for="pf-dob-input">Date of birth</label>
+              <span class="date-field pf-datefield" id="pf-dob">
+                <input type="text" id="pf-dob-input" placeholder="mm/dd/yyyy" readonly autocomplete="off">
+                <span class="cal"><svg class="svg-ico"><use href="#i-calendar"/></svg></span>
+              </span>
             </div>
           </section>
-          <section class="pf-pane" data-pane="institution">
+          <section class="pf-pane" data-pane="mrn">
+            <div class="pf-field"><label for="pf-org">Organization</label><select id="pf-org"></select></div>
+            <div class="pf-field"><label for="pf-mrn">MRN</label><input type="text" id="pf-mrn" class="pf-input" placeholder="e.g. 00482915"></div>
+            <p class="pf-hint">MRNs are issued per organization — the same patient can have a different MRN at each. Pick the organization that issued the number you're searching.</p>
+          </section>
+          <section class="pf-pane" data-pane="institution" hidden>
             <div class="pf-col">
               <div class="pf-field"><label for="pf-clinic">Medical clinic</label><select id="pf-clinic"></select></div>
               <div class="pf-field" id="pf-dept-field" hidden>
@@ -2241,27 +2282,25 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
             </div>
             <div class="pf-grid2">
               <div class="pf-field"><label for="pf-wic-dob">Date of birth</label><input type="text" id="pf-wic-dob" class="pf-input" placeholder="mm/dd/yyyy"></div>
-              <div class="pf-field"><label for="pf-wic-status">Status</label><select id="pf-wic-status"><option>New</option><option>Contact 1</option><option>Contact 2</option><option>Contact 3</option><option>PE</option><option>AOW1</option><option>AOW2</option><option>EP</option><option>Unable to Reach</option><option>Declined</option><option>MA</option><option>NE</option><option>Invalid</option><option>Closed 1</option><option>Closed 2</option><option>Not Eligible</option></select></div>
+              <div class="pf-field"><label for="pf-wic-status">Search by status</label><select id="pf-wic-status"><option>New</option><option>Contact 1</option><option>Contact 2</option><option>Contact 3</option><option>PE</option><option>AOW1</option><option>AOW2</option><option>EP</option><option>Unable to Reach</option><option>Declined</option><option>MA</option><option>NE</option><option>Invalid</option><option>Closed 1</option><option>Closed 2</option><option>Not Eligible</option></select></div>
             </div>
           </section>
         </div>
         <div class="pf-actions">
-          <button type="button" class="btn-primary" id="pf-submit">Continue to Smart Alerts</button>
+          <button type="button" class="btn-primary" id="pf-submit">Search</button>
           <button type="button" class="pf-clear" id="pf-clear">Clear all</button>
         </div>
       </form>
+      <div class="pf-results" id="pf-results" hidden></div>
       <div class="quick-nav">
-        <div class="quick-nav-label">Quick links</div>
         <div class="quick-nav-cards">
-          <button type="button" class="qn-card" id="qn-alerts">
+          <button type="button" class="qn-card qn-alerts-card" id="qn-alerts" data-tip="Real-time encounter notifications">
             <span class="qn-ico"><svg class="svg-ico"><use href="#i-pulse"/></svg></span>
-            <span class="qn-text"><span class="qn-title">Smart Alerts</span><span class="qn-sub">Clinic encounter work-list</span></span>
-            <svg class="svg-ico qn-arrow"><use href="#i-cl"/></svg>
+            <span class="qn-title">Smart Alerts</span>
           </button>
-          <button type="button" class="qn-card" id="qn-audit">
+          <button type="button" class="qn-card qn-audit-card" id="qn-audit" data-tip="Usage insights">
             <span class="qn-ico"><svg class="svg-ico"><use href="#i-file"/></svg></span>
-            <span class="qn-text"><span class="qn-title">Audit Reports</span><span class="qn-sub">Access &amp; disclosure logs</span></span>
-            <svg class="svg-ico qn-arrow"><use href="#i-cl"/></svg>
+            <span class="qn-title">Audit Reports</span>
           </button>
         </div>
       </div>
@@ -5276,8 +5315,8 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     const qa=document.getElementById('qn-alerts'), qd=document.getElementById('qn-audit'), ab=document.getElementById('audit-back');
     if(qa) qa.addEventListener('click',()=>{ saCtx={ mode:'institution', depts:[], first:'', last:'', dob:'', mrn:'' };
       selectClinic(activeClinic || CLINICS[0]); });
-    // Audit Reports quick-link does not route anywhere for now
-    if(qd) qd.addEventListener('click',e=>{ e.preventDefault(); });
+    // Audit Reports box → open the audit log screen
+    if(qd) qd.addEventListener('click',e=>{ e.preventDefault(); renderAudit(); show('audit'); });
     if(ab) ab.addEventListener('click',()=>show('select'));
     let auditDone=false;
     function renderAudit(){
@@ -5323,14 +5362,15 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     const DEPTS=['Primary Care','Cardiology','Emergency','Behavioral Health','Pediatrics','Radiology','Oncology','Orthopedics','OB-GYN','Neurology','Pharmacy','Laboratory'];
     const clinicSel=document.getElementById('pf-clinic');
     clinicSel.innerHTML='<option value="">Select a clinic…</option>'+CLINICS.map((c,i)=>'<option value="'+i+'">'+c.n+'</option>').join('');
-    enhanceSelects(form); // clinic becomes a custom dropdown component
+    // MRN search: organizations that issue MRNs (an MRN is specific to the issuing org)
+    const ORGS=['UCLA Health','Cedars-Sinai Medical Center','LA County Dept. of Health Services','Northeast Valley Health Corporation','Health Net','LA Care Health Plan','Kaiser Permanente SoCal','Providence Health','MLK Community Healthcare','Saban Community Clinic'];
+    const orgSel=document.getElementById('pf-org');
+    if(orgSel) orgSel.innerHTML='<option value="">Select an organization…</option>'+ORGS.map((o,i)=>'<option value="'+i+'">'+o+'</option>').join('');
+    enhanceSelects(form); // clinic + organization become custom dropdown components
 
     /* segmented control — switch between the two search forms (one fixed height) */
     const submitBtn=document.getElementById('pf-submit');
-    function syncSubmitLabel(){
-      const mode=(form.querySelector('.pf-seg-btn.active')||{}).dataset?.pane||'patient';
-      submitBtn.textContent = mode==='institution' ? 'Continue to Smart Alerts' : (mode==='wic' ? 'Search WIC roster' : 'Continue to patient profile');
-    }
+    function syncSubmitLabel(){ submitBtn.textContent='Search'; }
     form.querySelectorAll('.pf-seg-btn').forEach(btn=>btn.addEventListener('click',()=>{
       const pane=btn.dataset.pane;
       form.querySelectorAll('.pf-seg-btn').forEach(x=>x.classList.toggle('active', x===btn));
@@ -5447,32 +5487,46 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       document.addEventListener('click',e=>{ if(!e.target.closest('#syn-lookback') && !lpop.contains(e.target)) lclose(); });
     })();
 
-    function doContinue(){
-      const mode=(form.querySelector('.pf-seg-btn.active')||{}).dataset?.pane||'patient';
-      if(mode==='wic'){ return; }   // WIC search is a placeholder — Apply performs no navigation
-      if(mode==='institution'){
-        // searching by clinic → Smart Alerts work-list (no patient data in this search)
-        if(clinicSel.value===''){ const db=clinicSel.closest('.pf-field').querySelector('.sa-dd-btn'); if(db){ db.style.borderColor='var(--danger)'; db.focus(); }
-          form.querySelector('.pf-seg-btn[data-pane="institution"]').click(); return; }
-        saCtx={ mode:'institution', depts:deptList().filter(x=>x.checked).map(x=>x.value), first:'', last:'', dob:'', mrn:'' };
-        selectClinic(CLINICS[+clinicSel.value]);
-      } else {
-        // searching by patient
-        saCtx={ mode:'patient', depts:[],
-                first:document.getElementById('pf-first').value.trim(),
-                last:document.getElementById('pf-last').value.trim(), dob:dobInput.value,
-                mrn:document.getElementById('pf-mrn').value.trim() };
-        if(saCtx.mrn){ show('synopsis'); }           // MRN uniquely identifies the patient → straight to profile
-        else if(window.__showPatientSearch){ window.__showPatientSearch(saCtx.first, saCtx.last, saCtx.dob); }  // name/DOB → Smart Alerts table filtered to matches
-      }
+    const val=id=>{ const e=document.getElementById(id); return e?e.value.trim():''; };
+    const initials=nm=>{ const p=String(nm).replace(',','').trim().split(/\s+/); return ((p[1]?p[1][0]:'')+(p[0]?p[0][0]:'')).toUpperCase()||'–'; };
+    function renderResults(first,last){
+      const box=document.getElementById('pf-results'); if(!box) return;
+      const rows=buildPatientRows(first,last);
+      const label=[first,last].filter(Boolean).join(' ');
+      box.innerHTML='<div class="pf-res-head">'+rows.length+' matching patients'+(label?' for “'+label+'”':'')+'</div>'+
+        '<ul class="pf-res-list">'+rows.map((r,i)=>'<li><button type="button" class="pf-res-item" data-i="'+i+'">'+
+          '<span class="pf-res-ava">'+initials(r.name)+'</span>'+
+          '<span class="pf-res-main"><span class="pf-res-name">'+r.name+'</span>'+
+          '<span class="pf-res-meta">DOB '+r.dob+' · '+r.loc+'</span></span>'+
+          '<svg class="svg-ico pf-res-arrow"><use href="#i-cl"/></svg></button></li>').join('')+'</ul>';
+      box.hidden=false;
+      requestAnimationFrame(()=>box.scrollIntoView({behavior:'smooth',block:'nearest'}));
     }
-    form.addEventListener('submit',e=>{ e.preventDefault(); doContinue(); });
-    document.getElementById('pf-submit').addEventListener('click', doContinue);
+    { const box=document.getElementById('pf-results');
+      if(box) box.addEventListener('click',e=>{ if(e.target.closest('.pf-res-item')) show('synopsis'); }); }
+
+    function doSubmit(){
+      const mode=(form.querySelector('.pf-seg-btn.active')||{}).dataset?.pane||'demographics';
+      const inModal=!!form.closest('#sd-modal');
+      let first='',last='',dob='';
+      if(mode==='mrn'){ first='Maria'; last='Sanchez'; dob=''; }                 // MRN resolves to a single patient (mock)
+      else if(mode==='wic'){ first=val('pf-wic-first'); last=val('pf-wic-last'); dob=val('pf-wic-dob'); }
+      else { first=val('pf-first'); last=val('pf-last'); dob=dobInput.value; }
+      if(inModal){   // form is reused inside the in-profile "edit search" modal → keep navigation
+        if(mode==='mrn'){ show('synopsis'); }
+        else if(window.__showPatientSearch){ window.__showPatientSearch(first,last,dob); }
+        return;
+      }
+      renderResults(first,last);   // landing page → matching patients appear directly below the search box
+    }
+    form.addEventListener('submit',e=>{ e.preventDefault(); doSubmit(); });
+    document.getElementById('pf-submit').addEventListener('click', doSubmit);
     document.getElementById('pf-clear').addEventListener('click',()=>{
-      document.getElementById('pf-first').value=''; document.getElementById('pf-last').value='';
-      document.getElementById('pf-mrn').value='';
+      ['pf-first','pf-last','pf-mrn','pf-wic-first','pf-wic-last','pf-wic-dob'].forEach(id=>{ const e=document.getElementById(id); if(e) e.value=''; });
       selDate=null; dobInput.value=''; closePop();
+      if(orgSel){ orgSel.value=''; orgSel.dispatchEvent(new Event('change')); }
       clinicSel.value=''; clinicSel.dispatchEvent(new Event('change'));
+      const box=document.getElementById('pf-results'); if(box){ box.hidden=true; box.innerHTML=''; }
       syncExclusive();
     });
 
