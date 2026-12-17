@@ -1936,6 +1936,66 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
 .pf-res-arrow{ flex:none; width:15px; height:15px; color:var(--gray-400); transform:rotate(180deg); }
 .pf-res-item:hover .pf-res-arrow{ color:var(--primary); }
 .pf-res-empty{ padding:1.1rem .95rem; font-size:.88rem; color:var(--gray-600); }
+
+/* ============================================================
+   "Terminal" UI theme — flat, high-contrast, squared corners,
+   zebra-striped bordered tables, dark top bar. Reference look
+   (financial data terminal) adapted to the LANES brand blue.
+   Toggled from the account dropdown via body.theme-terminal.
+   ============================================================ */
+body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; background:var(--body-bg); }
+/* flat, bordered, squared containers instead of soft floating cards */
+.theme-terminal .panel,
+.theme-terminal .info-card{ border:1px solid var(--gray-300); box-shadow:none !important; border-radius:2px; }
+.theme-terminal .pf-results, .theme-terminal .gear-menu, .theme-terminal .kebab-menu,
+.theme-terminal .filter-pop, .theme-terminal .mrn-menu, .theme-terminal .help-menu,
+.theme-terminal .qn-card{ box-shadow:none !important; border:1px solid var(--gray-300); border-radius:2px; }
+.theme-terminal .pf-card, .theme-terminal .patient-search{ box-shadow:none !important; border:1px solid var(--gray-300); border-radius:3px; }
+
+/* dark top bar with a light (inverted) logo */
+.theme-terminal .lanes-navbar{ background:#111418; }
+.theme-terminal .lanes-navbar .lanes-logo-img{ filter:brightness(0) invert(1); }
+.theme-terminal .lanes-navbar .user-name,
+.theme-terminal .lanes-navbar .uc-name{ color:#fff; }
+.theme-terminal .lanes-navbar .user-datetime{ color:rgba(255,255,255,.72); }
+.theme-terminal .lanes-navbar .gear{ color:#fff; }
+.theme-terminal .lanes-navbar .uc-chev .svg-ico{ color:#fff; }
+.theme-terminal body.nav-synopsis .lanes-navbar .user-card,
+.theme-terminal .lanes-navbar .user-card{ background:rgba(255,255,255,.12); }
+.theme-terminal .lanes-navbar .uc-avatar{ background:var(--primary); }
+
+/* flat, squared controls */
+.theme-terminal .hbtn, .theme-terminal .btn-primary, .theme-terminal .pf-clear,
+.theme-terminal .date-field input, .theme-terminal .field, .theme-terminal select,
+.theme-terminal .sa-dd-btn, .theme-terminal .csel-btn, .theme-terminal .filter-btn,
+.theme-terminal input[type=text]{ border-radius:2px; }
+.theme-terminal .btn-primary{ box-shadow:none; }
+
+/* segmented controls → flat tab bar, active item carries a blue underline */
+.theme-terminal .pf-seg{ background:var(--gray-100); border:1px solid var(--gray-300); border-radius:2px; padding:0; gap:0; }
+.theme-terminal .pf-seg-btn{ border-radius:0; }
+.theme-terminal .pf-seg-btn.active{ background:#fff; color:var(--primary); font-weight:700;
+  box-shadow:inset 0 -2px 0 var(--primary); }
+
+/* tables: uppercase header band, zebra rows, tabular numerals, hairline borders */
+.theme-terminal .lanes-table thead th, .theme-terminal .ov-table thead th, .theme-terminal .result-table th{
+  text-transform:uppercase; font-size:.68rem; letter-spacing:.04em; font-weight:700;
+  color:var(--gray-600); background:var(--gray-100); border-bottom:1px solid var(--gray-300); }
+.theme-terminal .lanes-table tbody tr:nth-child(even) > td,
+.theme-terminal .ov-table tbody tr:nth-child(even) > td,
+.theme-terminal .result-table tbody tr:nth-child(even) > td{ background:#f6f8fa; }
+.theme-terminal .lanes-table tbody td, .theme-terminal .ov-table td, .theme-terminal .result-table td{
+  border-bottom:1px solid var(--gray-200); font-variant-numeric:tabular-nums; }
+.theme-terminal .lanes-table tbody tr:hover > td,
+.theme-terminal .ov-table tbody tr:hover > td,
+.theme-terminal .result-table tbody tr:hover > td{ background:rgba(44,123,229,.08); }
+
+/* widget headers get a hairline rule; pills/badges square off */
+.theme-terminal .panel-head{ border-bottom:1px solid var(--gray-200); }
+.theme-terminal .vt-pill, .theme-terminal .badge, .theme-terminal .kv-tag,
+.theme-terminal .mrn-count, .theme-terminal .sn-count, .theme-terminal .pill{ border-radius:2px; }
+/* left-nav active item: flat blue rail rather than a rounded chip */
+.theme-terminal .toc-item.active{ border-radius:0; }
 .qn-soon-tag{ flex:none; font-size:.68rem; font-weight:700; letter-spacing:.03em; color:var(--gray-500); background:var(--gray-100); border-radius:1rem; padding:.14rem .55rem; }
 .audit-outcome{ display:inline-flex; align-items:center; font-size:.8rem; font-weight:600; border-radius:1rem; padding:.12rem .6rem; }
 .audit-outcome.ok{ color:#1a7f5a; background:rgba(26,127,90,.12); }
@@ -1943,6 +2003,18 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
 
 /* ---- first-page patient form ---- */
 .pf-form{ max-width:600px; margin:0 auto; background:#fff; border:1px solid var(--gray-200); border-radius:.65rem; padding:1.75rem 2rem; box-shadow:var(--card-shadow); }
+/* combined search card: form on the left, results on the right, full-height divider between */
+.pf-combo{ display:flex; align-items:stretch; max-width:940px; margin:0 auto; background:#fff;
+  border:1px solid var(--gray-200); border-radius:.65rem; box-shadow:var(--card-shadow); overflow:hidden; }
+.pf-combo > .pf-form{ flex:1 1 46%; max-width:none; margin:0; border:none; border-radius:0; box-shadow:none; background:transparent; }
+.pf-combo > .pf-results{ flex:1 1 54%; margin:0; border:none; border-left:1px solid var(--gray-200); border-radius:0;
+  box-shadow:none; background:transparent; max-width:none; display:flex; flex-direction:column; min-width:0; }
+.pf-combo > .pf-results .pf-res-list{ overflow-y:auto; }
+.pf-combo > .pf-results .pf-res-empty{ margin:auto; text-align:center; max-width:17rem; }
+@media (max-width:860px){
+  .pf-combo{ flex-direction:column; }
+  .pf-combo > .pf-results{ border-left:none; border-top:1px solid var(--gray-200); }
+}
 .pf-sec{ margin-bottom:1.6rem; }
 .pf-sec-title{ font-size:1.25rem; font-weight:600; color:var(--gray-900); margin:0 0 1.1rem; }
 /* segmented control */
@@ -2243,6 +2315,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
   </div>
   <div class="cs-wrap">
     <div class="cs-scroll">
+      <div class="pf-combo" id="pf-combo">
       <form class="pf-form" id="pf-form" autocomplete="off">
         <div class="pf-seg" role="tablist" aria-label="Search mode">
           <button type="button" class="pf-seg-btn active" data-pane="demographics" role="tab">Demographics</button>
@@ -2299,7 +2372,8 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
           <button type="button" class="pf-clear" id="pf-clear">Clear all</button>
         </div>
       </form>
-      <div class="pf-results" id="pf-results" hidden></div>
+      <div class="pf-results" id="pf-results"><div class="pf-res-empty" id="pf-res-empty">Enter patient details and select <strong>Search</strong> to see matching patients.</div></div>
+      </div>
       <div class="quick-nav">
         <div class="quick-nav-cards">
           <button type="button" class="qn-card qn-alerts-card" id="qn-alerts" data-tip="Real-time encounter notifications">
@@ -3979,6 +4053,9 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     const gearMenu = document.createElement('div'); gearMenu.className='gear-menu';
     gearMenu.innerHTML =
       '<div class="gm-userhead"><div class="n">Jane Doe</div><div class="r">Care coordinator</div><div class="dt" id="gm-datetime"></div></div>'+
+      '<div class="gm-title">Appearance</div>'+
+      '<button class="gm-item active" data-theme="classic"><span class="gm-txt"><span class="gm-name">Classic</span><span class="gm-desc">Soft cards, rounded — the current look</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
+      '<button class="gm-item" data-theme="terminal"><span class="gm-txt"><span class="gm-name">Terminal</span><span class="gm-desc">Flat, high-contrast data view</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
       '<div class="gm-title">Layouts</div>'+
       '<button class="gm-item active" data-mode="synopsis"><span class="gm-txt"><span class="gm-name">Version 1</span><span class="gm-desc">Patient Synopsis with insights &amp; lookback</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
       '<button class="gm-item" data-mode="sidebar"><span class="gm-txt"><span class="gm-name">Version 2</span><span class="gm-desc">Left sidebar with the section list</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
@@ -4016,6 +4093,13 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       document.body.classList.toggle('v1', ver!=='v2');
       gearMenu.querySelectorAll('.gm-item[data-ver]').forEach(i=>i.classList.toggle('active', i.dataset.ver===ver));
     }
+    function setTheme(theme){
+      document.body.classList.toggle('theme-terminal', theme==='terminal');
+      gearMenu.querySelectorAll('.gm-item[data-theme]').forEach(i=>i.classList.toggle('active', i.dataset.theme===theme));
+      try{ localStorage.setItem('lanes-theme', theme); }catch(e){}
+    }
+    // apply any previously-chosen UI style
+    (function(){ let t='classic'; try{ t=localStorage.getItem('lanes-theme')||'classic'; }catch(e){} setTheme(t); })();
     // Version 2 (Patient Synopsis): populate the insights-row controls + sync the header chip
     let synReady=false;
     function __synInit(){
@@ -4047,6 +4131,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
     });
     gearMenu.addEventListener('click', e=>{
       const at=e.target.closest('.gm-arch-toggle'); if(at){ const arch=gearMenu.querySelector('#gm-arch'); const open=at.getAttribute('aria-expanded')==='true'; at.setAttribute('aria-expanded', String(!open)); if(arch) arch.hidden=open; return; }
+      const th=e.target.closest('.gm-item[data-theme]'); if(th){ setTheme(th.dataset.theme); closeMenu(); return; }
       const m=e.target.closest('.gm-item[data-mode]'); if(m){ setMode(m.dataset.mode); closeMenu(); return; }
       const v=e.target.closest('.gm-item[data-ver]'); if(v){ setVersion(v.dataset.ver); closeMenu(); return; }
     });
@@ -5532,7 +5617,7 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
       selDate=null; dobInput.value=''; closePop();
       if(orgSel){ orgSel.value=''; orgSel.dispatchEvent(new Event('change')); }
       clinicSel.value=''; clinicSel.dispatchEvent(new Event('change'));
-      const box=document.getElementById('pf-results'); if(box){ box.hidden=true; box.innerHTML=''; }
+      const box=document.getElementById('pf-results'); if(box){ box.innerHTML='<div class="pf-res-empty" id="pf-res-empty">Enter patient details and select <strong>Search</strong> to see matching patients.</div>'; }
       syncExclusive();
     });
 
@@ -5587,10 +5672,11 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
           backdrop=document.getElementById('sd-backdrop'), body=document.getElementById('sd-body'),
           form=document.getElementById('pf-form'), quickNav=document.querySelector('.quick-nav');
     if(!openBtns.length||!modal||!form) return;
-    const formHome=form.parentNode;           // where the form lives on the first page
+    const formHome=form.parentNode;           // where the form lives on the first page (inside #pf-combo)
+    const formNext=form.nextSibling;          // the results column — keep the form before it on restore
     const quickHome=quickNav?quickNav.parentNode:null, quickNext=quickNav?quickNav.nextSibling:null;
     function restore(){
-      if(formHome && form.parentNode!==formHome) formHome.appendChild(form);
+      if(formHome && form.parentNode!==formHome) formHome.insertBefore(form, formNext);
       if(quickNav && quickHome && quickNav.parentNode!==quickHome) quickHome.insertBefore(quickNav, quickNext);
     }
     function open(){
