@@ -825,6 +825,12 @@
   .kv-tag.primary{ color:var(--primary); background:rgba(44,123,229,.1); }
   .kv-sub{ color:var(--gray-500); }
   .kv-link{ display:inline-block; margin-top:.4rem; }
+  .kv-name{ font-weight:600; color:var(--gray-900); }
+  .kv-namelinks{ display:flex; flex-wrap:wrap; gap:.3rem .9rem; margin-top:.4rem; }
+  .kv-namelinks a{ font-size:.82rem; color:var(--primary); text-decoration:none; white-space:nowrap; }
+  .kv-namelinks a:hover{ text-decoration:underline; }
+  .kv dt.kv-flash, .kv dt.kv-flash + dd{ animation:kvflash 1.4s ease; }
+  @keyframes kvflash{ 0%,30%{ background:rgba(44,123,229,.12); } 100%{ background:transparent; } }
   /* MRNs, each linked to a medical institution */
   .kv-mrn{ display:flex; flex-direction:column; gap:.5rem; }
   .mrn-line{ display:flex; flex-direction:column; gap:.05rem; }
@@ -2828,10 +2834,17 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
   <div class="info-cards" id="sec-overview">
     <!-- Demographics -->
     <div class="info-card">
-      <div class="ic-head"><span class="ic-title">Demographics and contact</span><button type="button" class="ic-expand" title="Full screen"><svg class="svg-ico"><use href="#i-fullscreen"/></svg></button></div>
+      <div class="ic-head"><span class="ic-title">Patient Demographics</span><button type="button" class="ic-expand" title="Full screen"><svg class="svg-ico"><use href="#i-fullscreen"/></svg></button></div>
       <div class="ic-body">
       <dl class="kv">
-        <dt>Name</dt><dd>Maria Sanchez · <a href="#" data-hx="name">Aliases &amp; name history</a></dd>
+        <dt>Name</dt><dd>
+          <span class="kv-name">Maria Sanchez</span>
+          <div class="kv-namelinks">
+            <a href="#" data-hx="name">Name history / Alias</a>
+            <a href="#" data-pid-jump>Patient ID</a>
+            <a href="#" data-aff-jump>Affiliations</a>
+          </div>
+        </dd>
         <dt>Phone</dt><dd>
           <div class="kv-multi">
             <div class="kv-line"><span class="kv-val">(213) 555-0147</span><span class="kv-tag primary">Mobile</span></div>
@@ -2842,16 +2855,23 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
         </dd>
         <dt>Email</dt><dd>m.sanchez@example.com · <a href="#" data-hx="phone">History</a></dd>
         <dt>Address</dt><dd>1457 S Bonnie Brae St, Los Angeles, CA 90006 · <a href="#" data-hx="address">History</a></dd>
-        <dt>MRNs</dt><dd>
+        <dt id="demo-pids">Patient IDs</dt><dd>
           <div class="kv-mrn">
             <div class="mrn-line"><span class="mrn-id">00482915</span><span class="mrn-org">Ronald Reagan UCLA Medical Center</span></div>
             <div class="mrn-line"><span class="mrn-id">A1123398</span><span class="mrn-org">LAC + USC Medical Center</span></div>
-            <div class="mrn-line"><span class="mrn-id">SCC-55012</span><span class="mrn-org">Saban Community Clinic</span></div>
-            <div class="mrn-line"><span class="mrn-id">0049821</span><span class="mrn-org">Cedars-Sinai Medical Center</span></div>
+            <div class="mrn-line pid-extra" hidden><span class="mrn-id">SCC-55012</span><span class="mrn-org">Saban Community Clinic</span></div>
+            <div class="mrn-line pid-extra" hidden><span class="mrn-id">0049821</span><span class="mrn-org">Cedars-Sinai Medical Center</span></div>
           </div>
-          <a class="kv-link" href="#" data-hx="source">All identifiers</a>
+          <a class="kv-link pid-toggle" href="#">Show all 4 identifiers</a>
         </dd>
-        <dt>Policy ID</dt><dd>HN-9087-442 · <span class="kv-sub">Health Net</span></dd>
+        <dt id="demo-aff">Affiliations</dt><dd>
+          <div class="kv-multi">
+            <div class="kv-line"><span class="kv-val">LA Care Health Plan</span></div>
+            <div class="kv-line"><span class="kv-val">Health Net</span></div>
+            <div class="kv-line"><span class="kv-val">Bella Vista IPA</span></div>
+          </div>
+          <a class="kv-link" href="#" data-hx="source">All affiliations</a>
+        </dd>
         <dt>Languages</dt><dd>
           <div class="kv-multi">
             <div class="kv-line"><span class="kv-val">Spanish</span><span class="kv-tag primary">Preferred</span></div>
@@ -4841,6 +4861,19 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
 
     // delegated trigger (capture phase so an icon inside the V2 plate button doesn't also toggle the plate)
     document.addEventListener('click', e=>{ const t=e.target.closest('[data-hx],[data-hx-hub]'); if(t){ e.preventDefault(); e.stopPropagation(); if(t.hasAttribute('data-hx-hub')) openHub(); else open(t.dataset.hx); } }, true);
+    // Patient Demographics: expand/collapse identifiers + jump-to from the name links
+    document.addEventListener('click', e=>{
+      const tog=e.target.closest('.pid-toggle');
+      if(tog){ e.preventDefault(); const dd=tog.closest('dd'); const ex=[...dd.querySelectorAll('.pid-extra')]; const show=ex[0] && ex[0].hidden;
+        ex.forEach(x=>x.hidden=!show); tog.textContent = show ? 'Show fewer identifiers' : 'Show all 4 identifiers'; return; }
+      const jump=e.target.closest('[data-pid-jump],[data-aff-jump]');
+      if(jump){ e.preventDefault(); const sel = jump.hasAttribute('data-pid-jump') ? '#demo-pids' : '#demo-aff';
+        const card=jump.closest('.info-card'); const dt=card&&card.querySelector(sel); if(!dt) return;
+        if(jump.hasAttribute('data-pid-jump')){ const t=card.querySelector('.pid-toggle'); const ex=card.querySelector('.pid-extra'); if(t&&ex&&ex.hidden) t.click(); }
+        dt.scrollIntoView({behavior:'smooth',block:'nearest'});
+        dt.classList.remove('kv-flash'); void dt.offsetWidth; dt.classList.add('kv-flash');
+      }
+    });
 
     // spans (not buttons) so they're valid inside the V2 plate's <button> bar
     function clockBtn(hx,title){ return `<span class="hx-ico clock" role="button" tabindex="0" data-hx="${hx}" title="${title}"><svg class="svg-ico"><use href="#i-history"/></svg></span>`; }
