@@ -3061,7 +3061,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       </div>
       <div class="subtabs" data-tabs="meds">
         <button class="subtab active" data-tab="meds-list">Medication list <span class="sn-count">62</span></button>
-        <button class="subtab" data-tab="meds-fills">Pharmacy fills <span class="sn-count">39</span></button>
+        <button class="subtab" data-tab="meds-fills">Pharmacy Fulfillment <span class="sn-count">39</span></button>
       </div>
       <div class="subpanel active" data-panel="meds-list">
         <div class="meds-note"><svg class="svg-ico"><use href="#i-info"/></svg><span><strong>Medication list</strong> — medications prescribed or reported by clinical sources. For what the pharmacy actually dispensed, see the <a href="#" data-goto-fills>Pharmacy fills</a> tab.</span></div>
@@ -3366,14 +3366,8 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     </section>
 
     <!-- ===== Ordered procedures / Specialty referrals / Immunizations ===== -->
-    <section class="panel span-all">
-      <div class="panel-header"><h6 class="panel-title">Procedures &amp; referrals</h6></div>
-      <div class="subtabs" data-tabs="proc">
-        <button class="subtab active" data-tab="proc-ordered">Ordered procedures</button>
-        <button class="subtab" data-tab="proc-referrals">Specialty referrals <span class="badge-new">1 new</span> <span class="sn-count">12</span></button>
-        <button class="subtab" data-tab="proc-imm">Immunizations <span class="sn-count">1</span></button>
-      </div>
-      <div class="subpanel active" data-panel="proc-ordered">
+    <section class="panel span-all" id="sec-procedures">
+      <div class="panel-header"><h6 class="panel-title">Ordered Procedures <span class="sn-count">14</span></h6></div>
         <div class="panel-body">
           <div class="filters"><select class="field"><option>Source: all</option></select><input type="text" class="field" placeholder="Search ordered procedures"></div>
         </div>
@@ -3395,13 +3389,24 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
         <div class="lanes-pagination"><span>1 to 8 of total</span>
           <div class="pg-controls"><button class="pg-btn icon"><svg class="svg-ico"><use href="#i-cl"/></svg></button><span style="padding:0 .4rem;">Page 1</span><button class="pg-btn icon"><svg class="svg-ico"><use href="#i-cr"/></svg></button></div>
         </div>
+    </section>
+
+    <!-- ===== Specialty Referrals ===== -->
+    <section class="panel span-all" id="sec-referrals">
+      <div class="panel-header"><h6 class="panel-title">Specialty Referrals <span class="badge-new">1 new</span> <span class="sn-count">12</span></h6></div>
+      <div class="table-scroll">
+        <table class="lanes-table">
+          <thead><tr><th>Date</th><th>Referral to</th><th>Reason</th><th>Status</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td>02/03/2024</td><td>Orthopedics</td><td>Right hip pain</td><td>Pending</td><td>UCLA</td></tr>
+            <tr><td>01/28/2024</td><td>Cardiology</td><td>Hypertension follow-up</td><td>Scheduled</td><td>Cedars-Sinai Medical Center</td></tr>
+            <tr><td>01/12/2024</td><td>Physical therapy</td><td>Lower extremity pain</td><td>Completed</td><td>LA County Dept. of Health Services</td></tr>
+            <tr><td>12/19/2023</td><td>Gastroenterology</td><td>Abdominal pain</td><td>Completed</td><td>LA County Dept. of Health Services</td></tr>
+            <tr><td>11/30/2023</td><td>Pain management</td><td>Chronic pain</td><td>Active</td><td>Alta Hospitals System</td></tr>
+          </tbody>
+        </table>
       </div>
-      <div class="subpanel" data-panel="proc-referrals">
-        <div class="empty-row">Specialty referrals (12) — 1 new since 02/03/2024.</div>
-      </div>
-      <div class="subpanel" data-panel="proc-imm">
-        <div class="empty-row">Immunizations (1).</div>
-      </div>
+      <div class="table-footer">12 referrals · 1 new since 02/03/2024</div>
     </section>
 
     <!-- ===== Service Delivery Locations (chart) ===== -->
@@ -3779,9 +3784,9 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       { id:'cat-overview', label:'Overview', heading:false,
         items:[['sec-demographics','Demographics'],['sec-coverage','Encounters insights'],['sec-enc6','Most recent encounters'],['sec-readmissions','Re-admissions']] },
       { id:'cat-clinical', label:'Clinical', heading:true,
-        items:[['sec-problems','Problems',{c:241, sub:'1 new'}],['sec-allergies','Allergies',{c:10, alert:true, sub:'Sources disagree'}],['sec-medications','Medications',{c:62}],['sec-labs','Labs',{c:38, sub:'9 new'}],['sec-vitals','Vitals',{c:318}],['sec-immun','Immunizations',{editOnly:true}]] },
+        items:[['sec-problems','Problems',{c:241, sub:'1 new'}],['sec-allergies','Allergies',{c:10, alert:true, sub:'Sources disagree'}],['sec-medications','Medications',{c:62}],['sec-labs','Labs',{c:38, sub:'9 new'}],['sec-vitals','Vitals',{c:318}],['sec-immun','Immunizations',{}]] },
       { id:'cat-encdocs', label:'Records', heading:true,
-        items:[['sec-encounters','Encounters',{c:197}],['sec-loc','By location',{c:12}],['sec-documents','Documents',{c:34, sub:'2 new'}],['sec-procedures','Procedures',{c:14}],['sec-sdl','Service delivery',{editOnly:true}],['sec-timeline','Clinical timeline',{editOnly:true}]] },
+        items:[['sec-encounters','Encounters',{c:197}],['sec-loc','By location',{c:12}],['sec-documents','Documents',{c:34, sub:'2 new'}],['sec-procedures','Ordered Procedures',{c:14}],['sec-referrals','Specialty Referrals',{c:12, sub:'1 new'}],['sec-sdl','Service delivery',{editOnly:true}],['sec-timeline','Clinical timeline',{editOnly:true}]] },
       { id:'cat-social', label:'Social & consent', heading:true,
         items:[['sec-social','Social history',{c:9}],['sec-consent','Consent',{c:30}]] },
     ];
