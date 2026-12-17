@@ -5462,7 +5462,8 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       else btn.setAttribute('aria-expanded','true');
     }
     document.querySelectorAll('.main-grid > section.panel').forEach(p=>addBtn(p,'.panel-header'));
-    document.querySelectorAll('#sec-overview .info-card').forEach(c=>addBtn(c,'.ic-head'));
+    // Overview summary cards (Demographics, Encounters insights, Most recent
+    // encounters, Re-admissions) are intentionally not collapsible.
     document.addEventListener('click', function(e){
       const btn=e.target.closest('.wcollapse'); if(!btn) return;
       e.preventDefault(); e.stopPropagation();
