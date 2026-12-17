@@ -4141,9 +4141,6 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     const gearMenu = document.createElement('div'); gearMenu.className='gear-menu';
     gearMenu.innerHTML =
       '<div class="gm-userhead"><div class="n">Jane Doe</div><div class="r">Care coordinator</div><div class="dt" id="gm-datetime"></div></div>'+
-      '<div class="gm-title">Appearance</div>'+
-      '<button class="gm-item active" data-theme="classic"><span class="gm-txt"><span class="gm-name">Classic</span><span class="gm-desc">Soft cards, rounded — the current look</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
-      '<button class="gm-item" data-theme="terminal"><span class="gm-txt"><span class="gm-name">Terminal</span><span class="gm-desc">Flat, high-contrast data view</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
       '<div class="gm-title">Layouts</div>'+
       '<button class="gm-item active" data-mode="synopsis"><span class="gm-txt"><span class="gm-name">Version 1</span><span class="gm-desc">Patient Synopsis with insights &amp; lookback</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
       '<button class="gm-item" data-mode="sidebar"><span class="gm-txt"><span class="gm-name">Version 2</span><span class="gm-desc">Left sidebar with the section list</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
@@ -4186,8 +4183,8 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       gearMenu.querySelectorAll('.gm-item[data-theme]').forEach(i=>i.classList.toggle('active', i.dataset.theme===theme));
       try{ localStorage.setItem('lanes-theme', theme); }catch(e){}
     }
-    // apply any previously-chosen UI style
-    (function(){ let t='classic'; try{ t=localStorage.getItem('lanes-theme')||'classic'; }catch(e){} setTheme(t); })();
+    // only the Classic appearance is offered now; always apply it
+    setTheme('classic');
     // Version 2 (Patient Synopsis): populate the insights-row controls + sync the header chip
     let synReady=false;
     function __synInit(){
