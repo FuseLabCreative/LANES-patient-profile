@@ -1084,8 +1084,8 @@
   body.v2 .ph-name{ font-size:1.6rem; font-weight:400; line-height:1.15; }
   body.v2 .ph-meta{ display:block; color:var(--gray-500); font-size:0.875rem; }
   .ph-avatar{ display:none; }
-  body.v2 .ph-avatar{ display:flex; align-items:center; justify-content:center; width:72px; height:72px; flex:0 0 auto;
-    border-radius:10px; background:linear-gradient(140deg,#6aa8ff 0%,#2c7be5 52%,#6457f0 100%); color:#fff; font-size:1.25rem; font-weight:600; letter-spacing:.02em; }
+  body.v2 .ph-avatar{ display:flex; align-items:center; justify-content:center; align-self:stretch; width:72px; flex:0 0 auto;
+    border-radius:8px; background:linear-gradient(140deg,#7bb0ff 0%,#2c7be5 55%,#1559b8 100%); color:#fff; font-size:1.25rem; font-weight:600; letter-spacing:.02em; }
   body.v2 .ph-id{ display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; }
 
   /* 5b — Header filters: icon button reveals a divided "plates" filter bar with list dropdowns */
@@ -4120,8 +4120,16 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       const av=document.querySelector('.ph-avatar'), ca=document.querySelector('#nav-patient-chip .npc-avatar');
       if(nm&&cn) cn.textContent=nm.textContent.trim();
       if(av&&ca) ca.textContent=av.textContent.trim();
+      syncAvatarSquare();
     }
     window.__synInit=__synInit;
+    // keep the patient avatar square and the same height as the text block beside it
+    function syncAvatarSquare(){ document.querySelectorAll('.patient-header .ph-avatar').forEach(a=>{ const h=a.offsetHeight; if(h) a.style.width=h+'px'; }); }
+    (function(){ const id=document.querySelector('.ph-id');
+      if(window.ResizeObserver && id){ new ResizeObserver(syncAvatarSquare).observe(id); }
+      window.addEventListener('resize', syncAvatarSquare);
+      setTimeout(syncAvatarSquare,100); setTimeout(syncAvatarSquare,500);
+    })();
 
     function closeMenu(){ gearMenu.classList.remove('open'); document.querySelectorAll('.nav-user.menu-open').forEach(n=>n.classList.remove('menu-open')); }
     function toggleMenu(e, host){ e.stopPropagation(); const open=!gearMenu.classList.contains('open');
