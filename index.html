@@ -1125,6 +1125,19 @@
   .cvg-lbl{ font-size:.8rem; color:var(--text-secondary); }
   .cvg-val{ font-size:.92rem; color:var(--text-primary); border:1px solid var(--gray-200); border-radius:7px; padding:.55rem .7rem; background:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .cvg-muted{ color:var(--gray-400); }
+  /* ===== Vital Signs trend ===== */
+  .vit-trend{ padding-top:0 !important; }
+  .vit-trend-head{ display:flex; align-items:center; gap:.75rem; margin-bottom:.9rem; flex-wrap:wrap; }
+  .vit-trend-title{ font-weight:600; font-size:1rem; color:var(--gray-900); }
+  .vit-sel{ height:38px; border:1px solid var(--gray-300); border-radius:8px; padding:0 .6rem; font:inherit; font-size:.9rem; background:#fff; color:var(--gray-800); cursor:pointer; }
+  .vit-range-sel{ margin-left:auto; }
+  .vit-chart svg{ width:100%; height:auto; max-height:240px; display:block; }
+  .vit-chart-legend{ display:flex; gap:1rem; justify-content:center; margin-top:.4rem; }
+  .vit-chart-legend span{ display:inline-flex; align-items:center; gap:.35rem; font-size:.78rem; color:var(--gray-600); }
+  .vit-chart-legend i{ width:11px; height:11px; border-radius:3px; }
+  .vit-recent{ display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.9rem; }
+  .vit-pill{ background:var(--gray-100); border-radius:7px; padding:.4rem .7rem; font-size:.82rem; color:var(--gray-700); }
+  .vit-pill b{ color:var(--gray-900); font-weight:600; }
   body.v2 .ph-id{ display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; }
 
   /* 5b — Header filters: icon button reveals a divided "plates" filter bar with list dropdowns */
@@ -3340,6 +3353,25 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       </div>
       <div class="panel-body">
         <div class="filters"><select class="field"><option>Source: all</option></select><select class="field"><option>Measurement: all</option></select></div>
+      </div>
+      <div class="panel-body vit-trend">
+        <div class="vit-trend-head">
+          <span class="vit-trend-title">Trend</span>
+          <select class="vit-sel" id="vit-measure">
+            <option value="bp">Blood pressure</option>
+            <option value="hr">Heart rate</option>
+            <option value="temp">Body temperature</option>
+            <option value="spo2">Oxygen saturation</option>
+            <option value="wt">Body weight</option>
+          </select>
+          <select class="vit-sel vit-range-sel" id="vit-range">
+            <option value="6">Last 6 readings</option>
+            <option value="12">Last 12 readings</option>
+            <option value="all">All</option>
+          </select>
+        </div>
+        <div class="vit-chart" id="vit-chart"></div>
+        <div class="vit-recent" id="vit-recent"></div>
       </div>
       <div class="table-scroll">
         <table class="lanes-table">
@@ -5604,6 +5636,51 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     const addNote=document.getElementById('ph-addnote-btn'); if(addNote) addNote.addEventListener('click',open);
     const notesBtn=document.getElementById('ph-notes-btn'); if(notesBtn) notesBtn.addEventListener('click',open);
     updateBadge();
+  })();
+
+  /* Vital Signs trend: pick a measurement + range, see a line chart of recent readings */
+  (function(){
+    const sel=document.getElementById('vit-measure'), rangeSel=document.getElementById('vit-range'),
+          chartEl=document.getElementById('vit-chart'), recentEl=document.getElementById('vit-recent');
+    if(!sel||!chartEl) return;
+    // mock history (newest last), 12 readings over ~12 months
+    const dates=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const DATA={
+      bp:{ unit:'mmHg', series:[
+        {n:'Systolic',c:'#2c7be5',v:[134,131,129,136,128,132,127,130,125,124,121,118]},
+        {n:'Diastolic',c:'#e8452f',v:[88,86,84,89,83,86,82,85,81,80,79,81]} ] },
+      hr:{ unit:'/min', series:[{n:'Heart rate',c:'#2c7be5',v:[80,83,78,85,76,81,74,79,73,75,71,72]}] },
+      temp:{ unit:'°C', series:[{n:'Temperature',c:'#2c7be5',v:[36.9,37.1,36.8,37.0,36.7,36.9,36.6,36.8,36.7,36.7,36.6,36.67]}] },
+      spo2:{ unit:'%', series:[{n:'SpO₂',c:'#2c7be5',v:[96,97,95,96,97,96,98,97,98,97,98,98]}] },
+      wt:{ unit:'kg', series:[{n:'Weight',c:'#2c7be5',v:[75.1,74.8,74.5,74.9,74.2,73.9,73.6,73.4,73.1,72.9,72.7,72.58]}] }
+    };
+    function chart(series, labels){
+      const W=760,H=220,pL=40,pR=14,pT=14,pB=26, pw=W-pL-pR, ph=H-pT-pB, n=labels.length;
+      let min=Infinity,max=-Infinity; series.forEach(s=>s.v.forEach(v=>{ if(v<min)min=v; if(v>max)max=v; }));
+      const pad=(max-min)*0.15||1; min=Math.floor(min-pad); max=Math.ceil(max+pad);
+      const X=i=> pL+(n<=1?0:(i/(n-1))*pw), Y=v=> pT+ph-((v-min)/(max-min))*ph;
+      let g=''; for(let k=0;k<=4;k++){ const val=min+(max-min)*k/4, y=Y(val);
+        g+='<line x1='+pL+' y1='+y.toFixed(1)+' x2='+(W-pR)+' y2='+y.toFixed(1)+' stroke=\"#edf0f4\"/>';
+        g+='<text x='+(pL-6)+' y='+(y+3).toFixed(1)+' text-anchor=\"end\" font-size=\"9\" fill=\"#8a95a5\">'+(Math.round(val*10)/10)+'</text>'; }
+      let xl=''; for(let i=0;i<n;i++){ xl+='<text x='+X(i).toFixed(1)+' y='+(H-8)+' text-anchor=\"middle\" font-size=\"9\" fill=\"#8a95a5\">'+labels[i]+'</text>'; }
+      let lines=''; series.forEach(s=>{ const pts=s.v.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+        lines+='<polyline points=\"'+pts+'\" fill=\"none\" stroke=\"'+s.c+'\" stroke-width=\"2\" stroke-linejoin=\"round\"/>';
+        lines+=s.v.map((v,i)=>'<circle cx='+X(i).toFixed(1)+' cy='+Y(v).toFixed(1)+' r=\"2.6\" fill=\"'+s.c+'\"/>').join(''); });
+      return '<svg viewBox=\"0 0 '+W+' '+H+'\" xmlns=\"http://www.w3.org/2000/svg\">'+g+xl+lines+'</svg>';
+    }
+    function draw(){
+      const d=DATA[sel.value]; let take=rangeSel? rangeSel.value : '6'; take= take==='all'?12:parseInt(take,10);
+      const labels=dates.slice(12-take);
+      const series=d.series.map(s=>({ n:s.n, c:s.c, v:s.v.slice(12-take) }));
+      let html=chart(series, labels);
+      if(series.length>1) html+='<div class=\"vit-chart-legend\">'+series.map(s=>'<span><i style=\"background:'+s.c+'\"></i>'+s.n+'</span>').join('')+'</div>';
+      chartEl.innerHTML=html;
+      // recent readings pills (newest first, up to 3)
+      const idxs=[labels.length-1,labels.length-2,labels.length-3].filter(i=>i>=0);
+      recentEl.innerHTML=idxs.map(i=>{ const val=series.length>1? series[0].v[i]+'/'+series[1].v[i] : series[0].v[i];
+        return '<span class=\"vit-pill\">'+labels[i]+' · <b>'+val+' '+d.unit+'</b></span>'; }).join('');
+    }
+    sel.addEventListener('change',draw); if(rangeSel) rangeSel.addEventListener('change',draw); draw();
   })();
 
   /* Documents: colored format icons (green=CDA, blue=normalized LANES, gold=source PDF) + last-10 collapse */
