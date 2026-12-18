@@ -1110,6 +1110,16 @@
   body.v2 .ph-avatar{ display:flex; align-items:center; justify-content:center; align-self:stretch; width:72px; flex:0 0 auto;
     border-radius:8px; background:var(--gray-100); color:var(--text-secondary); font-size:1.25rem; font-weight:600; letter-spacing:.02em; overflow:hidden; }
   .ph-avatar-ph{ width:100%; height:100%; display:block; }
+  /* ===== Version differences: V1 & V1.1 are LANES-faithful (no avatar, no MRN in header, hover tooltips); V2 is enhanced ===== */
+  body.ver-v1 .ph-avatar, body.ver-v11 .ph-avatar{ display:none !important; }
+  body.ver-v1 .ph-mrn-seg, body.ver-v11 .ph-mrn-seg{ display:none; }
+  body.ver-v1 .qn-sub, body.ver-v11 .qn-sub{ display:none; }
+  body.ver-v1 .qn-card[data-tip], body.ver-v11 .qn-card[data-tip]{ position:relative; }
+  body.ver-v1 .qn-card[data-tip]:hover::after, body.ver-v11 .qn-card[data-tip]:hover::after{
+    content:attr(data-tip); position:absolute; left:50%; bottom:100%; transform:translate(-50%,-7px);
+    background:var(--gray-900); color:#fff; font-size:.75rem; font-weight:500; white-space:nowrap; padding:.35rem .6rem; border-radius:6px; z-index:60; pointer-events:none; box-shadow:0 4px 12px rgba(16,24,40,.18); }
+  body.ver-v1 .qn-card[data-tip]:hover::before, body.ver-v11 .qn-card[data-tip]:hover::before{
+    content:''; position:absolute; left:50%; bottom:100%; transform:translate(-50%,1px); border:5px solid transparent; border-top-color:var(--gray-900); z-index:60; pointer-events:none; }
   /* ===== Coverage & Care Programs widget ===== */
   .cvg-body{ display:flex; flex-direction:column; gap:1.75rem; }
   .cvg-subhead{ display:flex; align-items:center; gap:.9rem; background:#eef4fe; border-radius:8px; padding:.6rem 1rem; margin-bottom:1.1rem; }
@@ -2502,12 +2512,12 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
         <div class="quick-nav">
           <div class="quick-nav-label">Quick access</div>
           <div class="quick-nav-cards">
-            <button type="button" class="qn-card" id="qn-alerts">
+            <button type="button" class="qn-card" id="qn-alerts" data-tip="Real-time encounter notifications">
               <span class="qn-ico"><svg class="svg-ico"><use href="#i-pulse"/></svg></span>
               <span class="qn-text"><span class="qn-title">Smart Alerts</span><span class="qn-sub">Real-time encounter notifications</span></span>
               <svg class="svg-ico qn-arrow"><use href="#i-cl"/></svg>
             </button>
-            <button type="button" class="qn-card" id="qn-audit">
+            <button type="button" class="qn-card" id="qn-audit" data-tip="Usage insights">
               <span class="qn-ico"><svg class="svg-ico"><use href="#i-file"/></svg></span>
               <span class="qn-text"><span class="qn-title">Audit Reports</span><span class="qn-sub">Access &amp; usage insights</span></span>
               <svg class="svg-ico qn-arrow"><use href="#i-cl"/></svg>
@@ -2798,7 +2808,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       <span class="hdr-nameline">
         <span class="ph-name">Maria Sanchez</span>
       </span>
-      <span class="ph-meta">DOB 01/01/2001 · 23 yrs · Female · <span class="mrn-hpop"><span class="mrn-hpop-lbl">MRN 00482915</span><button type="button" class="mrn-count" id="mrn-count" aria-haspopup="true" aria-expanded="false" title="All MRNs">+3</button>
+      <span class="ph-meta">DOB 01/01/2001 · 23 yrs · Female<span class="ph-mrn-seg"> · <span class="mrn-hpop"><span class="mrn-hpop-lbl">MRN 00482915</span><button type="button" class="mrn-count" id="mrn-count" aria-haspopup="true" aria-expanded="false" title="All MRNs">+3</button>
         <div class="mrn-menu" id="mrn-menu" hidden>
           <div class="mrn-menu-head">MRNs <span class="mrn-menu-sub">4 across institutions</span></div>
           <div class="mrn-menu-list">
@@ -2808,7 +2818,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
             <div class="mrn-menu-row"><span class="mrn-id">0049821</span><span class="mrn-org">Cedars-Sinai Medical Center</span></div>
           </div>
         </div>
-      </span></span>
+      </span></span></span>
     </div>
     <!-- Patient tags hidden for now — remove display:none to restore -->
     <div class="ph-tags" style="display:none;">
@@ -4337,12 +4347,13 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     const gearMenu = document.createElement('div'); gearMenu.className='gear-menu';
     gearMenu.innerHTML =
       '<div class="gm-userhead"><div class="n">Jane Doe</div><div class="r">Care coordinator</div><div class="dt" id="gm-datetime"></div></div>'+
-      '<div class="gm-title">Layouts</div>'+
-      '<button class="gm-item active" data-mode="synopsis"><span class="gm-txt"><span class="gm-name">Version 1</span><span class="gm-desc">Patient Synopsis with insights &amp; lookback</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
-      '<button class="gm-item" data-mode="sidebar"><span class="gm-txt"><span class="gm-name">Version 2</span><span class="gm-desc">Left sidebar with the section list</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
-      '<button type="button" class="gm-arch-toggle" id="gm-arch-toggle" aria-expanded="false"><span>Archive</span><svg class="svg-ico gm-arch-chev"><use href="#i-chevron"/></svg></button>'+
+      '<div class="gm-title">Version</div>'+
+      '<button class="gm-item" data-ver="v1"><span class="gm-txt"><span class="gm-name">Version 1</span><span class="gm-desc">LANES-faithful · side navigation</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
+      '<button class="gm-item" data-ver="v11"><span class="gm-txt"><span class="gm-name">Version 1.1</span><span class="gm-desc">Version 1 · top navigation</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
+      '<button class="gm-item" data-ver="v2"><span class="gm-txt"><span class="gm-name">Version 2</span><span class="gm-desc">Enhanced · avatar &amp; richer header</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
+      '<button type="button" class="gm-arch-toggle" id="gm-arch-toggle" aria-expanded="false"><span>Archived layouts</span><svg class="svg-ico gm-arch-chev"><use href="#i-chevron"/></svg></button>'+
       '<div class="gm-arch" id="gm-arch" hidden>'+
-      '<button class="gm-item" data-mode="tabs"><span class="gm-txt"><span class="gm-name">Grouped tabs</span><span class="gm-desc">Category tabs across the top</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
+      '<button class="gm-item" data-mode="sidebar"><span class="gm-txt"><span class="gm-name">Sidebar list</span><span class="gm-desc">Left sidebar with the section list</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
       '<button class="gm-item" data-mode="v3"><span class="gm-txt"><span class="gm-name">Compact v3</span><span class="gm-desc">Condensed layout with quick links</span></span><svg class="svg-ico chk"><use href="#i-check"/></svg></button>'+
       '</div>';
       /* legacy grouped-tabs and left-panel layouts hidden for now */
@@ -4370,8 +4381,14 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       gearMenu.querySelectorAll('.gm-item[data-mode]').forEach(i=>i.classList.toggle('active', i.dataset.mode===mode));
     }
     function setVersion(ver){
-      document.body.classList.toggle('v2', ver==='v2');
-      document.body.classList.toggle('v1', ver!=='v2');
+      if(ver!=='v1' && ver!=='v11' && ver!=='v2') ver='v2';
+      // body.v2 stays on for all three (shared modern base styling); ver-* carry the per-version differences
+      document.body.classList.add('v2');
+      document.body.classList.remove('ver-v1','ver-v11','ver-v2');
+      document.body.classList.add('ver-'+ver);
+      // nav position: V1 & V2 use side navigation, V1.1 uses top navigation
+      setMode(ver==='v11' ? 'tabs' : 'synopsis');
+      try{ localStorage.setItem('lanes-version', ver); }catch(e){}
       gearMenu.querySelectorAll('.gm-item[data-ver]').forEach(i=>i.classList.toggle('active', i.dataset.ver===ver));
     }
     function setTheme(theme){
@@ -4447,8 +4464,8 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     const gmDt = document.getElementById('gm-datetime');
     setInterval(()=>{ const el=document.getElementById('user-datetime'); if(gmDt && el) gmDt.textContent = el.textContent; }, 1000);
 
-    setVersion('v2');
-    setMode('synopsis'); // default layout: Version 1 (Patient Synopsis)
+    var __savedVer='v2'; try{ __savedVer=localStorage.getItem('lanes-version')||'v2'; }catch(e){}
+    setVersion(__savedVer); // sets the version + its nav position
   })();
 
   /* ===== Version 2 interactive bits: header filters, combined date-range, overview rail ===== */
