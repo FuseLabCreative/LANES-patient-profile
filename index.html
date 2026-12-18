@@ -465,6 +465,10 @@
   body.nav-editing .toc-item .ti-acts{ display:inline-flex; align-items:center; gap:.1rem; position:absolute; right:.35rem; top:.3rem; }
   /* edit-only nav items: hidden normally, shown only while reordering in Edit mode */
   .toc-item.editonly{ display:none; }
+  .ti-acts-locked{ display:none; }
+  body.nav-editing .toc-item.locked .ti-acts-locked{ display:inline-flex; align-items:center; position:absolute; right:.5rem; top:.35rem; color:var(--gray-400); }
+  body.nav-editing .toc-item.locked{ opacity:.9; cursor:default; }
+  .ti-lock .svg-ico{ width:14px; height:14px; }
   body.nav-editing .toc-item.editonly{ display:block; }
   .ti-act{ width:21px; height:21px; display:inline-flex; align-items:center; justify-content:center; border:none; background:transparent;
     color:var(--gray-500); cursor:pointer; border-radius:.25rem; padding:0; }
@@ -1101,6 +1105,21 @@
   body.v2 .ph-avatar{ display:flex; align-items:center; justify-content:center; align-self:stretch; width:72px; flex:0 0 auto;
     border-radius:8px; background:var(--gray-100); color:var(--text-secondary); font-size:1.25rem; font-weight:600; letter-spacing:.02em; overflow:hidden; }
   .ph-avatar-ph{ width:100%; height:100%; display:block; }
+  /* ===== Coverage & Care Programs widget ===== */
+  .cvg-body{ display:flex; flex-direction:column; gap:1.75rem; }
+  .cvg-subhead{ display:flex; align-items:center; gap:.9rem; background:#eef4fe; border-radius:8px; padding:.6rem 1rem; margin-bottom:1.1rem; }
+  .cvg-subtitle{ font-size:1.05rem; font-weight:600; color:var(--gray-900); }
+  .cvg-hist{ display:inline-flex; align-items:center; gap:.3rem; font-size:.85rem; color:var(--primary); text-decoration:none; }
+  .cvg-hist .svg-ico{ width:14px; height:14px; }
+  .cvg-hist:hover{ text-decoration:underline; }
+  .cvg-updated{ margin-left:auto; font-size:.82rem; color:var(--text-secondary); }
+  .cvg-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem 1.1rem; }
+  @media (max-width:1100px){ .cvg-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:620px){ .cvg-grid{ grid-template-columns:1fr; } }
+  .cvg-field{ display:flex; flex-direction:column; gap:.35rem; min-width:0; }
+  .cvg-lbl{ font-size:.8rem; color:var(--text-secondary); }
+  .cvg-val{ font-size:.92rem; color:var(--text-primary); border:1px solid var(--gray-200); border-radius:7px; padding:.55rem .7rem; background:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cvg-muted{ color:var(--gray-400); }
   body.v2 .ph-id{ display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; }
 
   /* 5b — Header filters: icon button reveals a divided "plates" filter bar with list dropdowns */
@@ -1666,6 +1685,7 @@
   <symbol id="i-eye" viewBox="0 0 16 16"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/><path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/></symbol>
   <symbol id="i-eye-off" viewBox="0 0 16 16"><path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7 7 0 0 0-2.79.588l.77.771A6 6 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755q-.247.248-.517.486z"/><path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829"/><path d="M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.708zm10.296 8.884-12-12 .708-.708 12 12z"/></symbol>
   <symbol id="i-info" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><path d="M8 1a2 2 0 0 0-2 2v4H5V3a3 3 0 0 1 6 0v4h-1V3a2 2 0 0 0-2-2z"/><path d="M3.5 7a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-9z"/></symbol>
   <symbol id="i-history" viewBox="0 0 16 16"><path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022zm2.004.45a7 7 0 0 0-.985-.299l.219-.976q.576.129 1.126.342zm1.37.71a7 7 0 0 0-.439-.27l.493-.87a8 8 0 0 1 .979.654l-.615.789a7 7 0 0 0-.418-.302zm1.834 1.79a7 7 0 0 0-.653-.796l.724-.69q.406.429.747.91zm.744 1.352a7 7 0 0 0-.214-.468l.893-.45a8 8 0 0 1 .45 1.088l-.95.313a7 7 0 0 0-.179-.483zm.53 2.507a7 7 0 0 0-.1-1.025l.985-.17q.1.58.116 1.17zm-.131 1.538q.05-.254.081-.51l.993.123a8 8 0 0 1-.23 1.155l-.964-.267q.069-.247.12-.501zm-.952 2.379q.276-.436.486-.908l.914.405q-.24.54-.555 1.038zm-.964 1.205q.183-.183.35-.378l.758.653a8 8 0 0 1-.401.432z"/><path d="M8 1a7 7 0 1 0 4.95 2.05l.707-.707A8 8 0 1 1 8 0z"/><path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5"/></symbol>
   <symbol id="i-idcard" viewBox="0 0 16 16"><path d="M5 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4m4-2.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5M9 8a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4A.5.5 0 0 1 9 8m1 2.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5"/><path d="M2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M4.5 10.5c0-1 1-1.5 2.5-1.5s2.5.5 2.5 1.5V11h-5z" opacity=".9"/></symbol>
   <symbol id="i-note" viewBox="0 0 16 16"><path d="M14 1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-2.5a2 2 0 0 0-1.6.8L8 14.333 6.1 11.8a2 2 0 0 0-1.6-.8H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h12zM2 0a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2.5a1 1 0 0 1 .8.4l1.9 2.533a1 1 0 0 0 1.6 0l1.9-2.533a1 1 0 0 1 .8-.4H14a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2z"/></symbol>
@@ -3447,6 +3467,55 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       <div class="table-footer">12 referrals · 1 new since 02/03/2024</div>
     </section>
 
+    <!-- ===== Coverage & Care Programs (NEW, locked) ===== -->
+    <section class="panel span-all" id="sec-coverage-care">
+      <div class="panel-header">
+        <h6 class="panel-title">Coverage &amp; Care Programs</h6>
+        <div class="header-tools"></div>
+      </div>
+      <div class="panel-body cvg-body">
+        <div class="cvg-sub">
+          <div class="cvg-subhead">
+            <span class="cvg-subtitle">Coverage</span>
+            <a href="#" class="cvg-hist"><svg class="svg-ico"><use href="#i-history"/></svg>History</a>
+            <span class="cvg-updated">Last Updated: 07/12/2026</span>
+          </div>
+          <div class="cvg-grid">
+            <div class="cvg-field"><span class="cvg-lbl">Coverage Name</span><span class="cvg-val">UHC</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Coverage Type</span><span class="cvg-val">HMO</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Medicare Coverage</span><span class="cvg-val">Yes</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Aid Code</span><span class="cvg-val">M1</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Provider Organization Name</span><span class="cvg-val">Health Net</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Provider Name</span><span class="cvg-val">John Smith</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Provider Phone</span><span class="cvg-val">(800) 555-1234</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Provider Email</span><span class="cvg-val">provider@example.com</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Effective Date</span><span class="cvg-val">07/01/2026</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Renewal Date</span><span class="cvg-val">07/01/2027</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Discontinuation Date</span><span class="cvg-val cvg-muted">&mdash;</span></div>
+          </div>
+        </div>
+        <div class="cvg-sub">
+          <div class="cvg-subhead">
+            <span class="cvg-subtitle">Care Program</span>
+            <a href="#" class="cvg-hist"><svg class="svg-ico"><use href="#i-history"/></svg>History</a>
+            <span class="cvg-updated">Last Updated: 07/12/2026</span>
+          </div>
+          <div class="cvg-grid">
+            <div class="cvg-field"><span class="cvg-lbl">Care Program Type</span><span class="cvg-val">Enhanced Care Management</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Eligibility Date</span><span class="cvg-val">07/01/2026</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Enrollment Date</span><span class="cvg-val">07/05/2026</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Program Provider Organization</span><span class="cvg-val">Community Care Partners</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Program Provider Name</span><span class="cvg-val">Sarah Lee</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Program Provider Phone</span><span class="cvg-val">(800) 555-4321</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Program Provider Email</span><span class="cvg-val">care@example.com</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Lead Care Manager</span><span class="cvg-val">Jane Doe</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Lead Care Manager Phone</span><span class="cvg-val">(800) 555-6789</span></div>
+            <div class="cvg-field"><span class="cvg-lbl">Lead Care Manager Email</span><span class="cvg-val">jane@example.com</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== Service Delivery Locations (chart) ===== -->
     <section class="panel" id="sec-sdl">
       <div class="panel-header">
@@ -3825,12 +3894,27 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     const groups = [
       { id:'cat-overview', label:'Overview', heading:false,
         items:[['sec-demographics','Demographics'],['sec-coverage','Encounters insights'],['sec-enc6','Most recent encounters'],['sec-readmissions','Re-admissions']] },
-      { id:'cat-clinical', label:'Clinical', heading:true,
-        items:[['sec-problems','Problems',{c:241, sub:'1 new'}],['sec-allergies','Allergies',{c:10, alert:true, sub:'Sources disagree'}],['sec-medications','Medications',{c:62}],['sec-labs','Labs',{c:38, sub:'9 new'}],['sec-vitals','Vitals',{c:318}],['sec-immun','Immunizations',{}]] },
-      { id:'cat-encdocs', label:'Records', heading:true,
-        items:[['sec-encounters','Encounters',{c:197, subs:[['enc-list','List'],['enc-timeline','Timeline'],['enc-loc','By Location'],['enc-readm','Readmissions']]}],['sec-documents','Documents',{c:34, sub:'2 new'}],['sec-procedures','Ordered Procedures',{c:14}],['sec-referrals','Specialty Referrals',{c:12, sub:'1 new'}],['sec-sdl','Service delivery',{editOnly:true}],['sec-timeline','Clinical Timeline',{}]] },
-      { id:'cat-social', label:'Social & consent', heading:true,
-        items:[['sec-social','Social history',{c:9}],['sec-consent','Consent',{c:30}]] },
+      // Flat, spec-ordered widget list (positions 3-15). First three widgets
+      // (Demographics, Encounter Insights = overview cards, Coverage & Care
+      // Programs) are locked.
+      { id:'cat-clinical', label:'Widgets', heading:false,
+        items:[
+          ['sec-coverage-care','Coverage & Care Programs',{locked:true}],
+          ['sec-problems','Problems',{c:241, sub:'1 new'}],
+          ['sec-allergies','Allergies',{c:10, alert:true, sub:'Sources disagree'}],
+          ['sec-medications','Medications',{c:62}],
+          ['sec-immun','Immunizations',{}],
+          ['sec-documents','Documents',{c:34, sub:'2 new'}],
+          ['sec-consent','Consent',{c:30}],
+          ['sec-procedures','Ordered Procedures',{c:14}],
+          ['sec-labs','Labs',{c:38, sub:'9 new'}],
+          ['sec-vitals','Vital Signs',{c:318}],
+          ['sec-social','Social history',{c:9}],
+          ['sec-referrals','Specialty Referrals',{c:12, sub:'1 new'}],
+          ['sec-encounters','Encounters',{c:197, subs:[['enc-list','List'],['enc-timeline','Timeline'],['enc-loc','By Location'],['enc-readm','Readmissions']]}],
+          ['sec-timeline','Clinical Timeline',{}],
+          ['sec-sdl','Service delivery',{editOnly:true}]
+        ] },
     ];
 
     // put the Overview heading + info-cards at the top of the single content flow
@@ -3883,15 +3967,15 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
         <a href="#" class="sum-more">View all vitals</a>
       </div>`);
 
-    // reorder the main sections into category order, each under its heading (tag by category)
-    groups.filter(g=>g.heading).forEach(g=>{
-      const h=document.createElement('div'); h.className='cat-heading'; h.id=g.id; h.textContent=g.label; h.dataset.cat=g.id; grid.appendChild(h);
+    // reorder the main sections into the spec order (optionally under a category heading)
+    groups.filter(g=>g.id!=='cat-overview').forEach(g=>{
+      if(g.heading && g.label){ const h=document.createElement('div'); h.className='cat-heading'; h.id=g.id; h.textContent=g.label; h.dataset.cat=g.id; grid.appendChild(h); }
       g.items.forEach(([id])=>{ const el=document.getElementById(id); if(el){ el.dataset.cat=g.id; grid.appendChild(el); } });
     });
 
     // --- build 2-level nav ---
     const toc = document.getElementById('toc');
-    const mkItem=(id,label,meta)=>{ meta=meta||{}; const d=document.createElement('div'); d.className='toc-item'+(meta.editOnly?' editonly':''); d.dataset.target=id;
+    const mkItem=(id,label,meta)=>{ meta=meta||{}; const d=document.createElement('div'); d.className='toc-item'+(meta.editOnly?' editonly':'')+(meta.locked?' locked':''); d.dataset.target=id; if(meta.locked) d.dataset.locked='1';
       const isNew = meta.sub && /^\d+\s+new$/i.test(meta.sub);
       let h='<div class="ti-main"><span class="ti-label">'+label+'</span>';
       if(meta.alert) h+='<span class="ti-alert" data-tip="'+label+(meta.sub?' — '+meta.sub:' needs attention')+'"></span>';
@@ -5259,6 +5343,10 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
 
     let editing=false, dragEl=null;
     function ensureActs(item){ if(item._acts) return; const id=item.dataset.target; if(!id) return;
+      if(item.classList.contains('locked')){ // locked widget: no hide/pin/drag, show a lock marker
+        const acts=document.createElement('span'); acts.className='ti-acts ti-acts-locked';
+        acts.innerHTML='<span class="ti-lock" title="Locked — cannot be hidden or reordered"><svg class="svg-ico"><use href="#i-lock"/></svg></span>';
+        item.appendChild(acts); item._acts=acts; return; }
       if(window.__layoutStateOf && !window.__layoutStateOf(id)) return; // only items backed by a real section
       const acts=document.createElement('span'); acts.className='ti-acts';
       acts.innerHTML='<button type="button" class="ti-act ti-pin" title="Pin to top"><svg class="svg-ico"><use href="#i-pin"/></svg></button>'+
@@ -5275,7 +5363,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
         e.currentTarget.querySelector('use').setAttribute('href', hidden?'#i-eye-off':'#i-eye');
         e.currentTarget.title = hidden?'Show':'Hide'; });
       item.appendChild(acts); item._acts=acts; }
-    function setItemsDraggable(on){ toc.querySelectorAll('.toc-item').forEach(it=>{ if(on){ ensureActs(it); it.setAttribute('draggable','true'); } else it.removeAttribute('draggable'); }); }
+    function setItemsDraggable(on){ toc.querySelectorAll('.toc-item').forEach(it=>{ if(on){ ensureActs(it); if(!it.classList.contains('locked')) it.setAttribute('draggable','true'); } else it.removeAttribute('draggable'); }); }
     function setEditing(on){ editing=on; btn.classList.toggle('active',on); btn.setAttribute('aria-checked',on?'true':'false');
       document.body.classList.toggle('nav-editing',on); setItemsDraggable(on); }
     btn.addEventListener('click',()=>setEditing(!editing));
@@ -5294,8 +5382,10 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       const sub=e.target.closest('.toc-sub'); if(!sub || !sub.contains(dragEl)) return;  // reorder within the same group only
       e.preventDefault(); e.dataTransfer.dropEffect='move';
       const over=e.target.closest('.toc-item');
-      if(over && over!==dragEl && over.parentElement===dragEl.parentElement){
-        const r=over.getBoundingClientRect(); const after=(e.clientY-r.top)>r.height/2;
+      if(over && over!==dragEl && over.parentElement===dragEl.parentElement && !over.classList.contains('locked')){
+        const r=over.getBoundingClientRect(); let after=(e.clientY-r.top)>r.height/2;
+        // never let an item land above a locked widget (keep the locked ones anchored at the top)
+        if(!after){ const prev=over.previousElementSibling; if(prev && prev.classList.contains('locked')) after=true; }
         sub.insertBefore(dragEl, after?over.nextSibling:over);
       } });
     toc.addEventListener('drop',e=>{ if(editing && dragEl) e.preventDefault(); });
