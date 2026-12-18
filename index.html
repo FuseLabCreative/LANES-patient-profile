@@ -768,7 +768,12 @@
   .table-footer{ padding:.65rem 1rem; color:var(--gray-600); font-size:0.875rem; background:var(--gray-100); }
 
   .doc-icon{ font-size:1.05rem; display:inline-flex; }
-  .doc-icon.green{ color:var(--success); } .doc-icon.blue{ color:var(--primary); }
+  .doc-icon.green{ color:var(--success); } .doc-icon.blue{ color:var(--primary); } .doc-icon.gold{ color:#c99a2e; }
+  .doc-fmt{ display:inline-flex; align-items:center; gap:.45rem; }
+  .doc-fmt .doc-icon .svg-ico{ width:17px; height:17px; }
+  .docs-collapse-row{ text-align:center; padding:.6rem 0 0; }
+  .docs-collapse-btn{ background:none; border:none; color:var(--primary); font:inherit; font-size:.85rem; font-weight:600; cursor:pointer; padding:.3rem .6rem; border-radius:6px; }
+  .docs-collapse-btn:hover{ background:var(--gray-100); }
 
   /* badges */
   .badge-new{ background:rgba(44,123,229,.12); color:var(--primary); font-size:0.875rem; font-weight:600; padding:.1rem .4rem; border-radius:.25rem; white-space:nowrap; }
@@ -5537,6 +5542,32 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     const addNote=document.getElementById('ph-addnote-btn'); if(addNote) addNote.addEventListener('click',open);
     const notesBtn=document.getElementById('ph-notes-btn'); if(notesBtn) notesBtn.addEventListener('click',open);
     updateBadge();
+  })();
+
+  /* Documents: colored format icons (green=CDA, blue=normalized LANES, gold=source PDF) + last-10 collapse */
+  (function(){
+    const sec=document.getElementById('sec-documents'); if(!sec) return;
+    const docSvg='<svg class="svg-ico"><use href="#i-file"/></svg>';
+    const map={ 'cda':['green','CDA / Summary of Care — structured longitudinal summary from the source'],
+                'aggregated':['blue','Normalized LANES view — aggregated and normalized by LANES'],
+                'pdf':['gold','Source PDF — original document from the source organization'] };
+    const rows=[...sec.querySelectorAll('tbody tr')];
+    rows.forEach(tr=>{ const cell=tr.children[2]; if(!cell) return; const raw=(cell.textContent||'').trim(); const key=raw.toLowerCase();
+      const m=map[key]||map['aggregated']; const label= key==='cda'?'CDA': key==='pdf'?'PDF':'LANES';
+      cell.innerHTML='<span class="doc-fmt" title="'+m[1]+'"><span class="doc-icon '+m[0]+'">'+docSvg+'</span>'+label+'</span>'; });
+    // update the legend to describe the colors
+    const note=sec.querySelector('.table-note .tn-inner');
+    if(note) note.innerHTML='Format key — <span class="doc-icon green">'+docSvg+'</span> CDA / Summary of Care, <span class="doc-icon blue">'+docSvg+'</span> normalized LANES view, <span class="doc-icon gold">'+docSvg+'</span> source PDF. Showing the last 10 documents.';
+    // last-10 collapse: show all 10 by default, allow collapsing to 5
+    const tbody=sec.querySelector('tbody'); const scroll=sec.querySelector('.table-scroll');
+    if(tbody && rows.length>5 && scroll){
+      let collapsed=false; const extra=rows.slice(5);
+      const row=document.createElement('div'); row.className='docs-collapse-row';
+      const btn=document.createElement('button'); btn.type='button'; btn.className='docs-collapse-btn';
+      const sync=()=>{ extra.forEach(r=>r.style.display=collapsed?'none':''); btn.textContent=collapsed?('Show all '+rows.length+' documents'):'Show fewer'; };
+      btn.addEventListener('click',()=>{ collapsed=!collapsed; sync(); });
+      sync(); scroll.insertAdjacentElement('afterend', row); row.appendChild(btn);
+    }
   })();
 
   /* Labs full-screen button (master-detail layout isn't auto-wired like table panels) */
