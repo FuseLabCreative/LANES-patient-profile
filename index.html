@@ -3056,21 +3056,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
         <div class="ov-kpi"><div class="ov-kpi-top"><span class="ov-kpi-bar i"></span><span class="ov-kpi-num">0</span></div><div class="ov-kpi-lbl">Inpatient</div></div>
         <div class="ov-kpi"><div class="ov-kpi-top"><span class="ov-kpi-bar o"></span><span class="ov-kpi-num">23</span></div><div class="ov-kpi-lbl">Outpatient</div></div>
       </div>
-      <div class="sub" style="margin:.9rem 0 .35rem;">Affiliations, last 45 days <span class="ov-h-badge">newest first</span></div>
-      <ul class="affil-list">
-        <li><span class="affil-date">02/10/2024</span><span class="affil-name">LA Care Members, for Portal</span></li>
-        <li><span class="affil-date">02/04/2024</span><span class="affil-name">Health Net Active Members, for ENS</span></li>
-        <li><span class="affil-date">01/28/2024</span><span class="affil-name">Health Net Active Members, for Portal</span></li>
-        <li><span class="affil-date">01/19/2024</span><span class="affil-name">Bella Vista IPA</span></li>
-        <li><span class="affil-date">01/07/2024</span><span class="affil-name">LADMH_HI_USER_PILOT_GRP</span></li>
-      </ul>
-      </div>
-    </div>
-
-    <!-- Most recent encounters (table) -->
-    <div class="info-card ic-tablecard">
-      <div class="ic-head"><span class="ic-title">Most recent encounters</span><button type="button" class="ic-expand" title="Full screen"><svg class="svg-ico"><use href="#i-fullscreen"/></svg></button></div>
-      <div class="ic-body">
+      <div class="sub ov-mostrecent-head" style="margin:1.1rem 0 .5rem;">Most Recent <span class="ov-h-badge">3 latest encounters</span></div>
       <div class="ov-table-wrap">
         <table class="ov-table">
           <thead><tr><th>Start date</th><th>Visit type</th><th>Location</th><th>End date</th></tr></thead>
@@ -3083,24 +3069,6 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       </div>
       </div>
       <div class="ic-foot"><a href="#">All 197 encounters</a></div>
-    </div>
-
-    <!-- Re-admissions (table) -->
-    <div class="info-card ic-tablecard">
-      <div class="ic-head"><span class="ic-title">Re-admissions</span><span class="ic-badge">4</span><button type="button" class="ic-expand" title="Full screen"><svg class="svg-ico"><use href="#i-fullscreen"/></svg></button></div>
-      <div class="ic-body">
-      <div class="ov-table-wrap">
-        <table class="ov-table">
-          <thead><tr><th>Discharge date</th><th>Discharge location</th><th>Re-admit date</th><th>Re-admit location</th><th>Length of stay</th></tr></thead>
-          <tbody>
-            <tr><td>01/03/2024</td><td>Olive View-UCLA Medical Center</td><td>01/30/2024</td><td class="ov-muted">Not recorded</td><td>27 days</td></tr>
-            <tr><td>01/02/2024</td><td>Olive View-UCLA Medical Center</td><td>01/30/2024</td><td class="ov-muted">Not recorded</td><td>28 days</td></tr>
-            <tr><td>12/11/2023</td><td>Olive View-UCLA Medical Center</td><td>12/12/2023</td><td class="ov-muted">Not recorded</td><td>1 day</td></tr>
-            <tr><td>11/21/2023</td><td>Community Hospital of Huntington Park</td><td>12/12/2023</td><td class="ov-muted">Not recorded</td><td>21 days</td></tr>
-          </tbody>
-        </table>
-      </div>
-      </div>
     </div>
   </div>
 
@@ -3968,7 +3936,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     Array.from(grid.querySelectorAll(':scope > section')).forEach((s,i)=>{ if(orderIds[i]) s.id=orderIds[i]; });
 
     // ids on the overview info-cards
-    const infoIds = ['sec-demographics','sec-coverage','sec-enc6','sec-readmissions'];
+    const infoIds = ['sec-demographics','sec-coverage'];
     Array.from(document.querySelectorAll('.info-cards > .info-card')).forEach((c,i)=>{ if(infoIds[i]) c.id=infoIds[i]; });
 
     // --- per table-card: expanding quick-search button + collapsible selects (funnel) ---
@@ -4015,7 +3983,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     // --- categories (primary) with their card sections (secondary) ---
     const groups = [
       { id:'cat-overview', label:'Overview', heading:false,
-        items:[['sec-demographics','Demographics'],['sec-coverage','Encounters insights'],['sec-enc6','Most recent encounters'],['sec-readmissions','Re-admissions']] },
+        items:[['sec-demographics','Demographics'],['sec-coverage','Encounters insights']] },
       // Flat, spec-ordered widget list (positions 3-15). First three widgets
       // (Demographics, Encounter Insights = overview cards, Coverage & Care
       // Programs) are locked.
@@ -5524,7 +5492,7 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
      These 4 cards live in #sec-overview (a grid), outside the main-grid reorder
      system, so we extend the __layout* globals to also handle their real ids. */
   (function overviewLayout(){
-    const OV_IDS=['sec-demographics','sec-coverage','sec-enc6','sec-readmissions'];
+    const OV_IDS=['sec-demographics','sec-coverage'];
     const get=id=>document.getElementById(id);
     if(!get(OV_IDS[0])) return;
     const isOv=id=>OV_IDS.indexOf(id)>=0;
