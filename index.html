@@ -80,6 +80,7 @@
   .nav-help-label{ font-size:.9rem; font-weight:500; line-height:1; }
   /* Version 1 keeps the right-side icon; Version 2 uses the text link next to the Demo badge */
   body.nav-sidebar .nav-help-left,
+  body.nav-tabs .nav-help-left,
   body.nav-synopsis .nav-help-left{ display:none; }
   /* Feedback / Help popover */
   .nav-help-wrap{ position:relative; display:flex; }
@@ -260,6 +261,8 @@
     gap:.4rem; position:sticky; top:107px; z-index:1019; overflow-x:auto; scrollbar-width:none; -ms-overflow-style:none; }
   .cat-subnav::-webkit-scrollbar{ display:none; }
   body.nav-tabs .cat-subnav{ display:flex; }
+  /* only show the category-tab tier when there are multiple categories */
+  body.single-cat .cat-tabs{ display:none !important; }
   .subnav-chip{ font-size:0.875rem; color:var(--gray-600); padding:.3rem .75rem; border-radius:1rem; background:#fff;
     border:1px solid var(--gray-300); cursor:pointer; white-space:nowrap; }
   .subnav-chip:hover{ color:var(--gray-900); border-color:var(--gray-500); }
@@ -1100,6 +1103,8 @@
   /* raise the tab text onto the same line as the DOB meta (keep the underline on the header border) */
   body.v2.nav-tabs .ph-row .cat-tab{ padding:.1rem .95rem 1.05rem; }
   body.v2.nav-tabs .cat-subnav{ justify-content:center; }
+  /* single-category top nav scrolls, so left-align to keep the first widget visible */
+  body.v2.nav-tabs.single-cat .cat-subnav{ justify-content:flex-start; }
   /* tabs mode: the content + overview rail share the same centered 1440 band as the header,
      so cards stay left-aligned with the header and the rail docks to the header's right edge */
   body.v2.nav-tabs .layout{ max-width:1440px; margin-left:auto; margin-right:auto; padding-left:1.25rem; padding-right:1.25rem; }
@@ -4125,6 +4130,8 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     const phRow = document.querySelector('.patient-header .ph-row');
     const phActions = phRow.querySelector('.ph-actions');
     phRow.insertBefore(catTabs, phActions);
+    // A single category tab is pointless — only show the category tier when there are several.
+    if(groups.filter(g=>g.id!=='cat-overview').length<=1) document.body.classList.add('single-cat');
 
     // secondary nav: sections inside the active tab
     const subnav = document.createElement('div'); subnav.className='cat-subnav';
