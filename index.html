@@ -1138,6 +1138,17 @@
   .vit-recent{ display:flex; gap:.6rem; flex-wrap:wrap; margin-top:.9rem; }
   .vit-pill{ background:var(--gray-100); border-radius:7px; padding:.4rem .7rem; font-size:.82rem; color:var(--gray-700); }
   .vit-pill b{ color:var(--gray-900); font-weight:600; }
+  /* ===== Labs trend ===== */
+  .lab-trend-hint{ font-size:.82rem; color:var(--text-secondary); padding:.2rem 1rem .6rem; }
+  .lab-result-table tbody tr{ cursor:pointer; }
+  .lab-result-table tbody tr:hover{ background:var(--gray-100); }
+  .lab-result-table tbody tr.trend-active{ background:#eaf2fd; }
+  .lab-trend{ padding:.3rem 1rem .8rem; border-bottom:1px solid var(--gray-200); margin-bottom:.4rem; }
+  .lab-trend-head{ display:flex; align-items:baseline; gap:.6rem; margin-bottom:.4rem; flex-wrap:wrap; }
+  .lab-trend-name{ font-weight:600; font-size:.95rem; color:var(--gray-900); }
+  .lab-trend-ref{ font-size:.8rem; color:var(--text-secondary); }
+  .lab-trend-close{ margin-left:auto; background:none; border:none; color:var(--primary); font:inherit; font-size:.82rem; cursor:pointer; }
+  .lab-trend svg{ width:100%; height:auto; max-height:170px; display:block; }
   body.v2 .ph-id{ display:flex; flex-direction:column; align-items:flex-start; gap:.1rem; }
 
   /* 5b — Header filters: icon button reveals a divided "plates" filter bar with list dropdowns */
@@ -3148,9 +3159,9 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       <div class="panel-body">
         <div class="filters">
           <input type="text" class="field span-2" placeholder="Search labs">
-          <select class="field"><option>Source: all</option></select>
-          <select class="field"><option>Order: all</option></select>
-          <select class="field span-2"><option>Results: all</option></select>
+          <select class="field"><option>Lab Orders: all</option></select>
+          <select class="field"><option>Abnormal Results: all</option></select>
+          <select class="field span-2"><option>Source: all</option></select>
         </div>
       </div>
       <div class="labs-split">
@@ -3161,7 +3172,9 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
             <div class="labs-detail-sub">02/04/2024 · LA County Department of Health Services · 13 results</div>
           </div>
           <div class="labs-detail-body">
-            <table class="result-table">
+            <div class="lab-trend" id="lab-trend" hidden></div>
+            <div class="lab-trend-hint" id="lab-trend-hint">Select a test below to see its trend over time.</div>
+            <table class="result-table lab-result-table">
               <thead><tr><th>Test</th><th>Result</th><th>Reference range</th><th>Interpretation</th></tr></thead>
               <tbody>
                 <tr><td>WBC</td><td>11.8</td><td>4.0–10.5</td><td class="flag-H">High</td></tr>
@@ -5636,6 +5649,47 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     const addNote=document.getElementById('ph-addnote-btn'); if(addNote) addNote.addEventListener('click',open);
     const notesBtn=document.getElementById('ph-notes-btn'); if(notesBtn) notesBtn.addEventListener('click',open);
     updateBadge();
+  })();
+
+  /* Labs trend: click a test row to see that analyte's history with its reference band */
+  (function(){
+    const sec=document.getElementById('sec-labs'); if(!sec) return;
+    const table=sec.querySelector('.lab-result-table'); const trend=document.getElementById('lab-trend'); const hint=document.getElementById('lab-trend-hint');
+    if(!table||!trend) return;
+    const dates=['Aug','Sep','Oct','Nov','Dec','Jan'];
+    function histFor(cur, lo, hi){ // synthesize 6 points ending at the current value
+      const span=(hi-lo)||Math.abs(cur*0.2)||1; const out=[]; let seed=cur*7+lo;
+      for(let i=0;i<5;i++){ seed=(seed*9301+49297)%233280; const r=seed/233280; out.push(+(cur + (r-0.45)*span*1.1).toFixed(cur<10?1:0)); }
+      out.push(cur); return out;
+    }
+    function draw(name, cur, lo, hi, unitRange){
+      const vals=histFor(cur, lo, hi); const n=vals.length;
+      const W=560,H=170,pL=38,pR=14,pT=12,pB=24, pw=W-pL-pR, ph=H-pT-pB;
+      let min=Math.min(lo, ...vals), max=Math.max(hi, ...vals); const pad=(max-min)*0.12||1; min-=pad; max+=pad;
+      const X=i=> pL+(i/(n-1))*pw, Y=v=> pT+ph-((v-min)/(max-min))*ph;
+      let svg='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">';
+      // reference band
+      if(isFinite(lo)&&isFinite(hi)){ const yH=Y(hi), yL=Y(lo); svg+='<rect x="'+pL+'" y="'+yH.toFixed(1)+'" width="'+pw+'" height="'+(yL-yH).toFixed(1)+'" fill="#e9f7ef"/>';
+        svg+='<line x1="'+pL+'" y1="'+yH.toFixed(1)+'" x2="'+(W-pR)+'" y2="'+yH.toFixed(1)+'" stroke="#bfe3cd" stroke-dasharray="3 3"/>';
+        svg+='<line x1="'+pL+'" y1="'+yL.toFixed(1)+'" x2="'+(W-pR)+'" y2="'+yL.toFixed(1)+'" stroke="#bfe3cd" stroke-dasharray="3 3"/>'; }
+      for(let k=0;k<=3;k++){ const val=min+(max-min)*k/3, y=Y(val); svg+='<text x="'+(pL-5)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end" font-size="8" fill="#8a95a5">'+(Math.round(val*10)/10)+'</text>'; }
+      for(let i=0;i<n;i++){ svg+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="8" fill="#8a95a5">'+dates[i]+'</text>'; }
+      svg+='<polyline points="'+vals.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')+'" fill="none" stroke="#2c7be5" stroke-width="2" stroke-linejoin="round"/>';
+      svg+=vals.map((v,i)=>{ const out=(isFinite(lo)&&v<lo)||(isFinite(hi)&&v>hi); return '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="'+(i===n-1?3.4:2.6)+'" fill="'+(out?'#e8452f':'#2c7be5')+'"/>'; }).join('');
+      svg+='</svg>';
+      trend.innerHTML='<div class="lab-trend-head"><span class="lab-trend-name">'+name+' — trend</span><span class="lab-trend-ref">Reference: '+unitRange+'</span><button type="button" class="lab-trend-close">Hide</button></div>'+svg;
+      trend.hidden=false; if(hint) hint.hidden=true;
+    }
+    table.addEventListener('click', e=>{
+      const close=e.target.closest('.lab-trend-close'); if(close){ trend.hidden=true; if(hint) hint.hidden=false; table.querySelectorAll('tr.trend-active').forEach(r=>r.classList.remove('trend-active')); return; }
+      const tr=e.target.closest('tbody tr'); if(!tr) return;
+      const cells=tr.children; const name=cells[0].textContent.trim();
+      const cur=parseFloat(cells[1].textContent); const ref=cells[2].textContent.trim();
+      const m=ref.match(/([\d.]+)\s*[–-]\s*([\d.]+)/); let lo=NaN,hi=NaN; if(m){ lo=parseFloat(m[1]); hi=parseFloat(m[2]); }
+      if(isNaN(cur)) return;
+      table.querySelectorAll('tr.trend-active').forEach(r=>r.classList.remove('trend-active')); tr.classList.add('trend-active');
+      draw(name, cur, lo, hi, ref||'n/a');
+    });
   })();
 
   /* Vital Signs trend: pick a measurement + range, see a line chart of recent readings */
