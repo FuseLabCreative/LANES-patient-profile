@@ -1883,6 +1883,36 @@ body.sa-fs-open #sa-filters-btn, body.sa-fs-open #sa-fullscreen{ display:none; }
 .sa-pg-btn:disabled{ opacity:.45; cursor:default; }
 .sa-pg-label{ font-size:.82rem; color:var(--gray-700); }
 .sa-panel-head h2{ font-size:1.05rem; font-weight:600; color:var(--gray-900); margin:0; }
+/* ===== Audit Reports dashboard ===== */
+.audit-dash{ display:flex; flex-direction:column; gap:1.25rem; padding-bottom:1.5rem; }
+.aud-filterbar{ display:flex; gap:.75rem; align-items:center; }
+.aud-orgselect{ flex:1 1 auto; display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; background:#fff; border:1px solid var(--gray-300); border-radius:8px; padding:.45rem .7rem; min-height:44px; box-sizing:border-box; }
+.aud-chip{ display:inline-flex; align-items:center; gap:.4rem; background:#eef4fe; border:1px solid #d5e4fb; color:var(--gray-800); border-radius:6px; padding:.25rem .5rem; font-size:.85rem; }
+.aud-chip button{ border:none; background:none; cursor:pointer; color:var(--gray-500); font-size:1rem; line-height:1; padding:0; }
+.aud-orgselect input{ border:none; outline:none; flex:1 1 140px; font:inherit; font-size:.9rem; min-width:140px; background:transparent; }
+.aud-filter-btn,.aud-download-btn{ height:44px; padding:0 1.1rem; border:1px solid var(--gray-300); background:#fff; border-radius:8px; font:inherit; font-size:.9rem; font-weight:500; color:var(--gray-700); cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:.4rem; }
+.aud-filter-btn:hover,.aud-download-btn:hover{ border-color:var(--primary); color:var(--primary); }
+.aud-download-btn .svg-ico{ width:15px; height:15px; }
+.aud-charts{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.25rem; }
+@media (max-width:1150px){ .aud-charts{ grid-template-columns:1fr; } }
+.aud-chart-card{ background:#fff; border-radius:10px; padding:1.25rem; }
+.aud-chart-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; gap:.5rem; }
+.aud-chart-head h3{ font-size:1rem; font-weight:600; margin:0; color:var(--gray-900); }
+.aud-toggle{ display:inline-flex; border:1px solid var(--gray-300); border-radius:7px; overflow:hidden; flex:none; }
+.aud-toggle button{ border:none; background:#fff; font:inherit; font-size:.8rem; padding:.3rem .7rem; cursor:pointer; color:var(--gray-600); }
+.aud-toggle button.active{ background:var(--gray-100); color:var(--gray-900); font-weight:600; }
+.aud-chart svg{ width:100%; height:auto; display:block; }
+.aud-legend{ display:flex; flex-wrap:wrap; gap:.4rem .9rem; margin-top:.75rem; justify-content:center; }
+.aud-legend span{ display:inline-flex; align-items:center; gap:.35rem; font-size:.76rem; color:var(--gray-600); }
+.aud-legend i{ width:11px; height:11px; border-radius:3px; display:inline-block; flex:none; }
+.aud-logpanel{ padding:1.25rem 1.5rem 1.5rem; }
+.aud-log-head{ text-align:center; font-size:1.05rem; font-weight:600; color:var(--success); margin-bottom:1.1rem; }
+.aud-log-filters{ display:flex; align-items:flex-end; gap:1rem; flex-wrap:wrap; margin-bottom:1.1rem; }
+.aud-fld{ display:flex; flex-direction:column; gap:.35rem; }
+.aud-fld label{ font-size:.82rem; color:var(--gray-600); font-weight:500; }
+.aud-fld input,.aud-fld select{ height:42px; border:1px solid var(--gray-300); border-radius:8px; padding:0 .7rem; font:inherit; font-size:.9rem; background:#fff; box-sizing:border-box; }
+.aud-fld.grow{ flex:1 1 240px; }
+.audit-dash .aud-logpanel .table-scroll{ height:auto; max-height:420px; }
 .sa-search{ position:relative; }
 .sa-search input{ padding:.45rem .7rem .45rem 2rem; border:1px solid var(--gray-300); border-radius:.4rem; font-size:.85rem; font-family:inherit; width:220px; }
 .sa-search .svg-ico{ position:absolute; left:.6rem; top:50%; transform:translateY(-50%); width:13px; height:13px; color:var(--gray-500); }
@@ -2488,13 +2518,45 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
       </div>
     </div>
   </div></div>
-  <div class="sa-scroll"><div class="sa-scroll-inner">
-    <div class="sa-panel">
-      <div class="sa-panel-head"><h2>Audit log</h2></div>
+  <div class="sa-scroll"><div class="sa-scroll-inner audit-dash">
+    <div class="aud-filterbar">
+      <div class="aud-orgselect" id="aud-orgselect">
+        <span class="aud-chip">Food Health Collective <button type="button" aria-label="Remove">&times;</button></span>
+        <input type="text" placeholder="Add organization…">
+      </div>
+      <button type="button" class="aud-filter-btn">Filter</button>
+    </div>
+    <div class="aud-charts">
+      <div class="aud-chart-card">
+        <div class="aud-chart-head"><h3>Unique Users / Patients</h3>
+          <div class="aud-toggle" data-chart="c1"><button type="button" class="active" data-g="weekly">Weekly</button><button type="button" data-g="monthly">Monthly</button></div></div>
+        <div class="aud-chart" id="aud-c1"></div><div class="aud-legend" id="aud-l1"></div>
+      </div>
+      <div class="aud-chart-card">
+        <div class="aud-chart-head"><h3>User Activity</h3>
+          <div class="aud-toggle" data-chart="c2"><button type="button" class="active" data-g="weekly">Weekly</button><button type="button" data-g="monthly">Monthly</button></div></div>
+        <div class="aud-chart" id="aud-c2"></div><div class="aud-legend" id="aud-l2"></div>
+      </div>
+      <div class="aud-chart-card">
+        <div class="aud-chart-head"><h3>Health Record Requests</h3>
+          <div class="aud-toggle" data-chart="c3"><button type="button" class="active" data-g="weekly">Weekly</button><button type="button" data-g="monthly">Monthly</button></div></div>
+        <div class="aud-chart" id="aud-c3"></div><div class="aud-legend" id="aud-l3"></div>
+      </div>
+    </div>
+    <div class="sa-panel aud-logpanel">
+      <div class="aud-log-head">Portal Audit Log</div>
+      <div class="aud-log-filters">
+        <div class="aud-fld"><label>From Date</label><input type="date" value="2026-11-17"></div>
+        <div class="aud-fld"><label>To Date</label><input type="date" value="2026-12-17"></div>
+        <button type="button" class="aud-filter-btn">Filter</button>
+        <div class="aud-fld grow"><label>Event Types</label>
+          <select><option>All event types</option><option>Patient_Synopsis</option><option>Audit_Log</option><option>CURES</option><option>ED_Utilization</option><option>Smart_Alerts</option></select></div>
+        <button type="button" class="aud-download-btn"><svg class="svg-ico"><use href="#i-external"/></svg> Download</button>
+      </div>
       <div class="table-scroll">
         <table class="lanes-table sa-table">
           <thead><tr>
-            <th>Date / Time</th><th>User</th><th>Role</th><th>Action</th><th>Patient</th><th>Source / Org</th><th>Outcome</th>
+            <th>Date Logged</th><th>Event Type</th><th>User</th><th>Patient Name</th><th>Date Of Birth</th><th>Address</th><th>City</th><th>State</th><th>Zip</th>
           </tr></thead>
           <tbody id="audit-tbody"></tbody>
         </table>
@@ -5672,20 +5734,72 @@ body.theme-terminal{ --radius:2px; --card-shadow:none; --body-bg:#eef0f3; backgr
     let auditDone=false;
     function renderAudit(){
       if(auditDone) return; auditDone=true;
-      const tb=document.getElementById('audit-tbody'); if(!tb) return;
-      const rows=[
-        ['11/24/2026 4:12 PM','Jane Doe','Care Coordinator','Viewed record','Sanchez, Maria','UCLA Health Clinic','Success'],
-        ['11/24/2026 2:48 PM','Marcus Lee','Care Coordinator','Exported CSV','Multiple (Smart Alerts)','LA Care','Success'],
-        ['11/23/2026 6:03 PM','Dr. Elena Ruiz','Physician','Viewed record','Lopez, Karen','Cedars-Sinai Medical Center','Success'],
-        ['11/23/2026 1:15 PM','Priya Nair','Pharmacist','Opened document','Sanchez, Maria','UCLA Health Clinic','Success'],
-        ['11/22/2026 9:41 AM','Jane Doe','Care Coordinator','Edited search','Multiple (Smart Alerts)','Health Net','Success'],
-        ['11/21/2026 3:27 PM','System','Automated','Consent check','Sanchez, Maria','California Dept. of Health Care Services','Denied — consent on file'],
-        ['11/20/2026 10:12 AM','Dr. Aaron Webb','Physician','Viewed record','Nelson, James','Northeast Valley Health','Success'],
-        ['11/19/2026 5:50 PM','Marcus Lee','Care Coordinator','Printed summary','King, Joseph','HealthCare LA','Success']
-      ];
-      tb.innerHTML=rows.map(r=>'<tr>'+r.map((c,i)=> i===6
-        ? '<td><span class="audit-outcome '+(/Denied/.test(c)?'bad':'ok')+'">'+c+'</span></td>'
-        : '<td'+(i===0?' class="muted"':'')+'>'+c+'</td>').join('')+'</tr>').join('');
+      // ---- Portal Audit Log table ----
+      const tb=document.getElementById('audit-tbody');
+      if(tb){
+        const rows=[
+          ['12/15/2026 11:40 AM','Patient_Synopsis','bianca@foodhealthcollective.org','Jose Castillo','07/11/1964','10706 S Prairie Ave, Apt 5','Inglewood','CA','90303'],
+          ['12/14/2026 07:12 AM','Patient_Synopsis','sade@foodhealthcollective.org','Keisha Jones','01/14/1976','660 Stanford Ave','Los Angeles','CA','90021'],
+          ['12/14/2026 07:07 AM','Patient_Synopsis','sade@foodhealthcollective.org','Lisa Gaetano','08/23/1984','2415 W 6th St','Los Angeles','CA','90057'],
+          ['12/14/2026 07:05 AM','Patient_Synopsis','sade@foodhealthcollective.org','Lisa Gaetano','08/23/1984','2415 W 6th St','Los Angeles','CA','90057'],
+          ['12/13/2026 03:51 PM','Smart_Alerts','bianca@foodhealthcollective.org','Marcus Allen','05/02/1991','1200 N Main St','Los Angeles','CA','90012'],
+          ['12/12/2026 10:19 AM','CURES','sade@foodhealthcollective.org','Diana Pham','11/30/1968','845 W Imperial Hwy','Los Angeles','CA','90044'],
+          ['12/11/2026 08:33 AM','Audit_Log','admin@foodhealthcollective.org','—','—','—','—','—','—'],
+          ['12/10/2026 04:02 PM','ED_Utilization','bianca@foodhealthcollective.org','Robert Kim','09/17/1955','330 S Garfield Ave','Alhambra','CA','91801'],
+          ['12/09/2026 09:27 AM','Patient_Synopsis','sade@foodhealthcollective.org','Angela Reyes','03/08/1979','2120 E Cesar Chavez Ave','Los Angeles','CA','90033'],
+          ['12/08/2026 01:44 PM','Patient_Synopsis','bianca@foodhealthcollective.org','Daniel Brooks','12/22/1987','515 S Flower St','Los Angeles','CA','90071']
+        ];
+        tb.innerHTML=rows.map(r=>'<tr>'+r.map((c,i)=>{
+          if(i===3 && c!=='—') return '<td><a class="act-link" href="#">'+c+'</a></td>';
+          return '<td'+(i===0?' class="muted"':'')+'>'+c+'</td>';
+        }).join('')+'</tr>').join('');
+      }
+      // ---- charts ----
+      const PAT={ weekly:[0.02,0.95,0.6,0.35,0.42,0.28,0.33,0.46,0.5,0.34,0.3,0.44,0.95,0.52,0.33,0.3,0.28,0.42,0.38,1.0,0.56,0.3,0.44,0.3,0.9,0.44,0.22],
+                  monthly:[0.15,0.85,0.6,0.5,0.95,0.7,0.45] };
+      const LAB=(function(){ const wk=[]; let d=new Date(2026,5,8); for(let i=0;i<27;i++){ wk.push((d.getMonth()+1)+'/'+d.getDate()); d=new Date(d.getTime()+7*864e5); }
+        return { weekly:wk, monthly:['Jun','Jul','Aug','Sep','Oct','Nov','Dec'] }; })();
+      const CFG={
+        c1:{ yMax:180, series:[
+          {n:'Unique Portal Patients Accessed',c:'#c3c9d2',s:160},
+          {n:'Portal Unique Users',c:'#7b5bd6',s:26},
+          {n:'SSO Unique Patients Accessed',c:'#9fc0f0',s:16},
+          {n:'SSO Unique Users',c:'#22b8d8',s:10} ] },
+        c2:{ yMax:180, series:[
+          {n:'Audit Log',c:'#1fc6cf',s:10},
+          {n:'CURES',c:'#7a1f2b',s:13},
+          {n:'ED Utilization',c:'#e8452f',s:15},
+          {n:'Patient Synopsis',c:'#f06ba8',s:170},
+          {n:'Smart Alerts',c:'#2c4fd6',s:9} ] },
+        c3:{ yMax:1, series:[ {n:'Requests',c:'#f06ba8',s:0} ] }
+      };
+      function build(points, labels, yMax){
+        const W=380,H=240,pL=34,pR=12,pT=12,pB=28, pw=W-pL-pR, ph=H-pT-pB, n=labels.length;
+        const X=i=> pL + (n<=1?0:(i/(n-1))*pw);
+        const Y=v=> pT + ph - (v/yMax)*ph;
+        let g=''; const steps=5;
+        for(let k=0;k<=steps;k++){ const val=yMax*k/steps, y=Y(val);
+          g+='<line x1='+pL+' y1='+y.toFixed(1)+' x2='+(W-pR)+' y2='+y.toFixed(1)+' stroke="#edf0f4"/>';
+          g+='<text x='+(pL-5)+' y='+(y+3).toFixed(1)+' text-anchor="end" font-size="8" fill="#8a95a5">'+(yMax<=1?val.toFixed(1):Math.round(val))+'</text>'; }
+        let xl=''; const every=Math.ceil(n/7);
+        for(let i=0;i<n;i+=every){ xl+='<text x='+X(i).toFixed(1)+' y='+(H-9)+' text-anchor="middle" font-size="7.5" fill="#8a95a5">'+labels[i]+'</text>'; }
+        let lines='';
+        points.forEach(sr=>{ const pts=sr.v.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+          lines+='<polyline points="'+pts+'" fill="none" stroke="'+sr.c+'" stroke-width="1.6" stroke-linejoin="round"/>'; });
+        return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">'+g+xl+lines+'</svg>';
+      }
+      function draw(id, gran){
+        const cfg=CFG[id], pat=PAT[gran], labels=LAB[gran];
+        const points=cfg.series.map(sr=>({ c:sr.c, v: pat.map(p=> sr.s<=0?0: Math.round(sr.s*p)) }));
+        document.getElementById('aud-'+id).innerHTML=build(points, labels, cfg.yMax);
+        document.getElementById('aud-l'+id.slice(1)).innerHTML=cfg.series.map(sr=>'<span><i style="background:'+sr.c+'"></i>'+sr.n+'</span>').join('');
+      }
+      ['c1','c2','c3'].forEach(id=>draw(id,'weekly'));
+      document.querySelectorAll('.aud-toggle').forEach(tg=>{
+        tg.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+          tg.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
+          draw(tg.dataset.chart, b.dataset.g); });
+      });
     }
   })();
 
